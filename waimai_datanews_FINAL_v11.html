@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>价格战越打越狠，谁在悄悄让利？</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;700&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+/* ═══ RESET ═══ */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+/* ═══ 全局：暗灰纸张底色+颗粒纹理 ═══ */
+:root{
+  --paper: #4a4744;      /* 获奖作品的暗灰底色 */
+  --paper-light: #5a5754;
+  --paper-dark: #3a3734;
+  --paper-darker: #2a2724;
+  --ink: #1e1c1a;
+  --cream: #e8e0d0;
+  --cream2: #d4c9b0;
+  --orange: #e85d20;     /* 作品标题橙红 */
+  --orange2: #f5a623;    /* 美团橙 */
+  --blue: #4db8e8;       /* 饿了么蓝 */
+  --red: #e04040;        /* 京东红 */
+  --green: #6aaa7a;
+  --warm: #c8a86a;
+  --muted: #9a9080;
+  --sketch: #2a2420;     /* 手绘线条色 */
+}
+
+body{
+  background: var(--paper);
+  color: var(--cream);
+  font-family: 'Noto Sans SC', sans-serif;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* 全局纸张纹理叠层 */
+body::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:9998;
+  opacity:.4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+/* ═══ 全局滚动动效 ═══ */
+.fade-in{opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform .9s ease}
+.fade-in.show{opacity:1;transform:none}
+.fade-left{opacity:0;transform:translateX(-40px);transition:opacity .8s ease,transform .8s ease}
+.fade-left.show{opacity:1;transform:none}
+.fade-right{opacity:0;transform:translateX(40px);transition:opacity .8s ease,transform .8s ease}
+.fade-right.show{opacity:1;transform:none}
+.scale-in{opacity:0;transform:scale(.92);transition:opacity .8s ease,transform .8s ease}
+.scale-in.show{opacity:1;transform:none}
+
+/* ═══════════════════════════════════
+   SECTION 0: HERO COVER
+   风格：获奖作品封面 — 超大手绘标题+场景插画
+═══════════════════════════════════ */
+#hero{
+  min-height: 100vh;
+  background: var(--paper-dark);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 0 60px;
+}
+
+/* 封面全幅插画背景 */
+.hero-illustration{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 手绘标题区 */
+.hero-text{
+  position: relative;
+  z-index: 10;
+  padding: 0 8vw;
+}
+
+.hero-tag{
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: rgba(200,168,106,.5);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.hero-title{
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 900;
+  font-size: clamp(42px, 9vw, 120px);
+  line-height: 1.0;
+  letter-spacing: -.02em;
+  color: var(--cream);
+  margin-bottom: 20px;
+}
+.hero-title .hl{ color: var(--orange); }
+.hero-title .hl2{ color: var(--orange2); }
+
+.hero-sub{
+  font-size: clamp(13px, 1.6vw, 16px);
+  color: rgba(232,224,208,.55);
+  max-width: 560px;
+  line-height: 2;
+  margin-bottom: 32px;
+}
+.hero-sub strong{ color: var(--orange2); }
+
+/* 三数字条 */
+.hero-nums{
+  display: flex;
+  gap: 0;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+}
+.hero-num{
+  padding: 14px 24px 14px 0;
+  margin-right: 24px;
+  border-right: 1px solid rgba(200,168,106,.2);
+}
+.hero-num:last-child{ border: none; }
+.hero-num .n{
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(30px, 5vw, 54px);
+  font-weight: 900;
+  line-height: 1;
+}
+.hero-num .n.mt{ color: var(--orange2); }
+.hero-num .n.el{ color: var(--blue); }
+.hero-num .n.jd{ color: var(--red); }
+.hero-num .u{ font-size: .35em; font-weight: 400; opacity: .6; }
+.hero-num .d{ font-size: 10px; color: rgba(200,168,106,.4); margin-top: 4px; letter-spacing: 1px; }
+
+/* 底部色带 */
+.hero-stripe{
+  height: 6px;
+  display: flex;
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+}
+.hero-stripe span{ flex: 1; }
+.hero-stripe span:nth-child(1){ background: var(--orange2); }
+.hero-stripe span:nth-child(2){ background: var(--blue); }
+.hero-stripe span:nth-child(3){ background: var(--red); }
+
+/* ═══════════════════════════════════
+   通用 section 样式
+═══════════════════════════════════ */
+.chapter{
+  position: relative;
+  overflow: hidden;
+  padding: 80px 0;
+}
+
+.chapter.light{
+  background: var(--cream);
+  color: var(--ink);
+}
+.chapter.mid{
+  background: var(--paper-light);
+  color: var(--cream);
+}
+.chapter.dark{
+  background: var(--paper-dark);
+  color: var(--cream);
+}
+.chapter.darker{
+  background: var(--paper-darker);
+  color: var(--cream);
+}
+
+.ch-inner{
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 8vw;
+  position: relative;
+  z-index: 2;
+}
+
+/* 章节背景大字 */
+.ch-bg-word{
+  position: absolute;
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 900;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+  right: -2%;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+/* ── 章节标签 ── */
+.ch-num{
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ch-num::after{
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: .3;
+  max-width: 60px;
+}
+
+/* ── 章节大标题 ── */
+.ch-title{
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 900;
+  font-size: clamp(28px, 5vw, 60px);
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  margin-bottom: 28px;
+}
+.chapter.light .ch-title{ color: var(--ink); }
+.ch-title .hl{ color: var(--orange); }
+.ch-title .hl-mt{ color: var(--orange2); }
+.ch-title .hl-el{ color: #0077a0; }
+.ch-title .hl-jd{ color: #b00; }
+.ch-title .hl-g{ color: #3a7a4a; }
+
+/* ── 正文 ── */
+.body-p{
+  font-size: 15px;
+  line-height: 2.1;
+  margin-bottom: 18px;
+}
+.chapter.light .body-p{ color: #3a2e20; }
+.chapter:not(.light) .body-p{ color: rgba(232,224,208,.72); }
+.body-p strong{ color: var(--orange); font-weight: 700; }
+.body-p .mt{ color: var(--orange2); font-weight: 700; }
+.body-p .el{ color: var(--blue); font-weight: 700; }
+.body-p .jd{ color: var(--red); font-weight: 700; }
+
+/* ═══════════════════════════════════
+   手绘风 SVG 共用样式
+═══════════════════════════════════ */
+svg text{ font-family: 'Noto Sans SC', sans-serif; }
+.sketch-line{ fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ═══════════════════════════════════
+   获奖作品风格：全幅插画叙事块
+═══════════════════════════════════ */
+.illo-block{
+  width: 100%;
+  margin: 40px 0;
+}
+
+/* ═══════════════════════════════════
+   获奖作品风格：数据便利贴
+═══════════════════════════════════ */
+.sticky-note{
+  background: #e8dfc0;
+  color: var(--ink);
+  padding: 16px 18px;
+  position: relative;
+  font-size: 13px;
+  line-height: 1.8;
+  box-shadow: 2px 3px 8px rgba(0,0,0,.3);
+}
+.sticky-note::before{
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--orange2);
+}
+.sticky-note.blue::before{ background: var(--blue); }
+.sticky-note.red::before{ background: var(--red); }
+.sticky-note .sn-num{
+  font-family: 'Noto Serif SC', serif;
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--orange);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.sticky-note .sn-lbl{ font-size: 11px; color: #6a5a40; }
+
+/* ═══════════════════════════════════
+   获奖作品风格：采访引语块
+═══════════════════════════════════ */
+.quote-block{
+  border-left: 4px solid var(--orange);
+  padding: 18px 20px 18px 24px;
+  margin: 24px 0;
+  background: rgba(200,168,106,.06);
+  position: relative;
+}
+.quote-block::before{
+  content: attr(data-label);
+  position: absolute;
+  top: -10px; left: 16px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 9px;
+  letter-spacing: 2px;
+  padding: 2px 8px;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+.quote-block.interview::before{ background: var(--muted); }
+.quote-block.warning::before{ background: var(--red); }
+.quote-block .q-text{
+  font-family: 'Noto Serif SC', serif;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--cream);
+}
+.chapter.light .quote-block .q-text{ color: var(--ink); }
+.quote-block .q-src{
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+/* ═══════════════════════════════════
+   获奖作品风格：全宽场景插画容器
+═══════════════════════════════════ */
+.scene-wrap{
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 步骤/阶段 导航条 — 模仿截图里"第一阶段/看房/签约/入住" */
+.stage-row{
+  display: flex;
+  gap: 2px;
+  margin: 32px 0;
+}
+.stage-item{
+  flex: 1;
+  padding: 14px 10px;
+  background: rgba(200,168,106,.1);
+  border-top: 3px solid rgba(200,168,106,.3);
+  text-align: center;
+  cursor: pointer;
+  transition: all .3s;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.stage-item.active,.stage-item:hover{
+  background: rgba(200,168,106,.2);
+  border-color: var(--orange2);
+  color: var(--cream);
+}
+
+/* ═══════════════════════════════════
+   获奖作品风格：平衡秤/对比图
+═══════════════════════════════════ */
+.vs-block{
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0;
+  margin: 36px 0;
+  align-items: stretch;
+}
+.vs-side{
+  padding: 28px 24px;
+}
+.vs-side.left{
+  background: rgba(74,158,106,.08);
+  border: 1px solid rgba(74,158,106,.2);
+  border-radius: 4px 0 0 4px;
+}
+.vs-side.right{
+  background: rgba(200,64,26,.08);
+  border: 1px solid rgba(200,64,26,.2);
+  border-radius: 0 4px 4px 0;
+}
+.vs-mid{
+  width: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: rgba(200,168,106,.3);
+}
+.vs-label{
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+.vs-side.left .vs-label{ color: #4a9e6a; }
+.vs-side.right .vs-label{ color: #c84020; }
+.vs-title{
+  font-family: 'Noto Serif SC', serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.vs-items li{
+  font-size: 13px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(200,168,106,.1);
+  list-style: none;
+  color: rgba(232,224,208,.7);
+  display: flex;
+  justify-content: space-between;
+}
+.chapter.light .vs-items li{ color: #5a4a30; }
+.vs-items li span{
+  font-family: 'Noto Sans SC', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+}
+.vs-items li span.g{ color: var(--green); }
+.vs-items li span.r{ color: var(--red); }
+.vs-items li span.n{ color: var(--muted); }
+
+/* ═══════════════════════════════════
+   获奖作品风格：三平台信息卡
+═══════════════════════════════════ */
+.p3grid{
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 0;
+  margin: 32px 0;
+}
+.p3card{
+  padding: 24px 20px;
+  border-top: 5px solid;
+  position: relative;
+}
+.p3card.mt{ border-color: var(--orange2); background: rgba(245,166,35,.06); }
+.p3card.el{ border-color: var(--blue); background: rgba(77,184,232,.06); }
+.p3card.jd{ border-color: var(--red); background: rgba(224,64,64,.06); }
+.p3card h4{
+  font-family: 'Noto Serif SC', serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.p3card.mt h4{ color: var(--orange2); }
+.p3card.el h4{ color: var(--blue); }
+.p3card.jd h4{ color: var(--red); }
+.p3card .row{
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(200,168,106,.1);
+  font-size: 12.5px;
+  color: rgba(232,224,208,.65);
+}
+.p3card .row:last-child{ border: none; }
+.p3card .val{
+  font-family: 'Noto Sans SC', sans-serif;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+.val.g{ color: var(--green); }
+.val.r{ color: var(--red); }
+.val.n{ color: var(--muted); }
+
+/* ═══════════════════════════════════
+   时间轴
+═══════════════════════════════════ */
+.timeline{
+  position: relative;
+  padding-left: 50px;
+  margin: 32px 0;
+}
+.timeline::before{
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--orange2), var(--blue), var(--red));
+  border-radius: 2px;
+}
+.tl-item{ padding-bottom: 32px; position: relative; }
+.tl-dot{
+  position: absolute;
+  left: -40px; top: 4px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 3px solid var(--paper);
+}
+.tl-dot.mt{ background: var(--orange2); }
+.tl-dot.el{ background: var(--blue); }
+.tl-dot.jd{ background: var(--red); }
+.tl-dot.all{ background: var(--cream2); }
+.tl-year{
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.tl-title{
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: var(--cream);
+}
+.chapter.light .tl-title{ color: var(--ink); }
+.tl-desc{
+  font-size: 13px;
+  color: rgba(200,192,176,.6);
+  line-height: 1.75;
+}
+.chapter.light .tl-desc{ color: #6a5a40; }
+
+/* ═══════════════════════════════════
+   佣金条形图
+═══════════════════════════════════ */
+.bar-row{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+.bar-label{
+  width: 110px;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.bar-track{
+  flex: 1;
+  height: 30px;
+  background: rgba(200,168,106,.08);
+  border: 1px solid rgba(200,168,106,.12);
+  overflow: hidden;
+  border-radius: 2px;
+}
+.bar-fill{
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1.8s cubic-bezier(.4,0,.2,1);
+  width: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255,255,255,.9);
+}
+.bar-tip{
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 11.5px;
+  color: var(--muted);
+  flex-shrink: 0;
+  width: 90px;
+  text-align: right;
+}
+
+/* ═══════════════════════════════════
+   ENDING
+═══════════════════════════════════ */
+#ending{
+  background: var(--paper-darker);
+  padding: 80px 8vw;
+  position: relative;
+  overflow: hidden;
+}
+#ending::before{
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--orange2) 33%, var(--blue) 33% 66%, var(--red) 66%);
+}
+
+/* ═══ NAV DOTS ═══ */
+#nav{
+  position: fixed;
+  right: 16px; top: 50%;
+  transform: translateY(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#nav button{
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(200,168,106,.25);
+  border: none; cursor: pointer;
+  transition: all .3s; padding: 0;
+}
+#nav button.active{
+  background: var(--orange);
+  transform: scale(1.8);
+}
+
+/* ─── 响应式 ─── */
+@media(max-width:680px){
+  .p3grid{ grid-template-columns: 1fr; }
+  .vs-block{ grid-template-columns: 1fr; }
+  .vs-mid{ display: none; }
+  .vs-side.left,.vs-side.right{ border-radius: 4px; }
+  #nav{ display: none; }
+  .ch-title{ font-size: clamp(26px,8vw,42px); }
+}
+
+.cb{background:rgba(0,0,0,.18);border:1px solid rgba(200,168,106,.1);padding:14px 16px;margin:16px auto;backdrop-filter:blur(4px);max-width:680px}
+.cb canvas{max-height:220px !important}
+.cb h4{font-family:"Noto Serif SC",serif;font-size:15px;font-weight:700;color:var(--cream);margin-bottom:4px}
+.cb-d{font-size:11px;color:var(--muted);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(200,168,106,.08)}
+.cb-n{font-size:10px;color:var(--muted);margin-top:8px;font-family:monospace}
+.cal{display:inline-block;padding:1px 5px;font-size:9px;letter-spacing:1px;font-family:monospace;border-radius:2px;margin-left:4px}
+.cal.g{background:rgba(106,170,122,.2);color:var(--green)}
+.cal.e{background:rgba(232,93,32,.15);color:var(--orange)}
+.cal.m{background:rgba(77,184,232,.15);color:var(--blue)}
+
+/* === Expanded interview blocks (v6 new) === */
+.interview-expanded{
+  margin: 28px 0;
+  padding: 24px 22px;
+  background: rgba(200,168,106,.04);
+  border: 1px solid rgba(200,168,106,.12);
+  border-left: 4px solid var(--muted);
+  position: relative;
+}
+.interview-expanded::before{
+  content: attr(data-label);
+  position: absolute;
+  top: -11px; left: 18px;
+  background: var(--muted);
+  color: #fff;
+  font-size: 9px;
+  letter-spacing: 2px;
+  padding: 2px 10px;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+.interview-expanded .ie-header{
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 8px;
+}
+.interview-expanded .ie-meta{
+  font-size: 10px;
+  color: rgba(200,168,106,.4);
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+.interview-expanded .ie-quote{
+  font-family: 'Noto Serif SC', serif;
+  font-size: 14.5px;
+  line-height: 2.0;
+  color: rgba(232,224,208,.75);
+  margin-bottom: 12px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(200,168,106,.2);
+}
+.interview-expanded .ie-source{
+  font-size: 10.5px;
+  color: var(--muted);
+  text-align: right;
+  letter-spacing: 1px;
+}
+
+/* === Quote detail line (v6 new) === */
+.quote-block .q-detail{
+  font-size: 10.5px;
+  color: rgba(200,168,106,.4);
+  margin-top: 6px;
+  line-height: 1.7;
+  letter-spacing: .3px;
+}
+
+/* === Methodology cards (v6 new) === */
+.method-card{
+  background: rgba(106,170,122,.04);
+  border: 1px solid rgba(106,170,122,.15);
+  padding: 20px 22px;
+  margin: 16px 0;
+  border-radius: 4px;
+}
+.method-card h4{
+  font-family: 'Noto Serif SC', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.method-card h4 .dot{
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.method-card p{
+  font-size: 13px;
+  line-height: 1.9;
+  color: rgba(232,224,208,.6);
+  margin-bottom: 6px;
+}
+.method-card .confidence-row{
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+.confidence-tag{
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-family: monospace;
+  letter-spacing: 0.5px;
+}
+.confidence-tag.high{ background: rgba(106,170,122,.2); color: var(--green); }
+.confidence-tag.medium{ background: rgba(200,168,106,.15); color: var(--warm); }
+.confidence-tag.low{ background: rgba(154,144,128,.15); color: var(--muted); }
+
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <button class="active" data-t="hero"></button>
+  <button data-t="s1"></button>
+  <button data-t="s2"></button>
+  <button data-t="s3"></button>
+  <button data-t="s4"></button>
+  <button data-t="s5"></button>
+  <button data-t="s6"></button>
+  <button data-t="s7"></button>
+  <button data-t="ending"></button>
+</nav>
+
+<!-- ═══════════════════════════════════
+  HERO — 获奖作品风格封面
+  大标题 + 全幅场景插画 + 三数字冲击
+═══════════════════════════════════ -->
+<section id="hero">
+  <!-- Hero：左文字区 + 右插画区，完全分离无重叠 -->
+  <div style="display:flex;min-height:100vh;position:relative">
+
+    <!-- ── 左侧：文字区（55%） ── -->
+    <div style="flex:0 0 55%;display:flex;flex-direction:column;justify-content:flex-end;padding:60px 5vw 60px 8vw;position:relative;z-index:10;background:linear-gradient(to right,var(--paper-darker) 80%,transparent)">
+      <span class="hero-tag">数据新闻 · 外卖行业调查 · 2026</span>
+      <h1 class="hero-title">
+        价格战越打越<span class="hl2">狠</span>，<br>
+        谁在悄悄<span class="hl">让利</span>？
+      </h1>
+      <!-- ★ 消费者视角重构：副标题从消费者出发 ★ -->
+      <p class="hero-sub">
+        <strong>你花100元点了一份外卖——</strong>平台拿走了约35元，商家到手不足10元利润。那份让你惊喜的<strong style="color:var(--red)">"满20减18"</strong>，有相当一部分是商家在出血。在这场三方混战中，<strong style="color:var(--cream)">你以为薅到了羊毛，但买单的人可能正是你自己。</strong>
+      </p>
+      <div class="hero-nums">
+        <div class="hero-num">
+          <div class="n mt">100<span class="u">元</span></div>
+          <div class="d">你付出一单外卖的钱</div>
+        </div>
+        <div class="hero-num">
+          <div class="n el">~35<span class="u">元</span></div>
+          <div class="d">被平台抽走（佣金+配送+营销）</div>
+        </div>
+        <div class="hero-num">
+          <div class="n jd">仅剩8<span class="u">元</span></div>
+          <div class="d">商家实际利润</div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:rgba(200,168,106,.3);letter-spacing:1.5px">数据区间：2019—2025 · 平台：美团 · 淘宝闪购（饿了么） · 京东外卖</div>
+    </div>
+
+    <!-- ── 右侧：插画区（45%） ── -->
+    <div style="flex:1;position:relative;overflow:hidden">
+      <!-- 深色渐变遮罩使插画融入背景 -->
+      <div style="position:absolute;inset:0;background:linear-gradient(to right,var(--paper-darker),transparent 30%);z-index:2;pointer-events:none"></div>
+
+      <svg viewBox="0 0 420 700" width="100%" height="100%"
+           preserveAspectRatio="xMidYMid meet"
+           style="position:absolute;inset:0;width:100%;height:100%"
+           xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <filter id="sf">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/>
+          </filter>
+        </defs>
+
+        <!-- 背景色 -->
+        <rect width="420" height="700" fill="#1e1c18"/>
+
+        <!-- 问号大字装饰（背景） -->
+        <text x="210" y="420" font-family="Noto Serif SC,serif" font-size="320" font-weight="900"
+          fill="rgba(200,168,106,.025)" text-anchor="middle">？</text>
+
+        <!-- ── 美团骑手（左上） ── -->
+        <g transform="translate(20,60)">
+          <!-- 头盔 -->
+          <ellipse cx="55" cy="30" rx="30" ry="25" fill="#f5a623" opacity=".9"/>
+          <ellipse cx="55" cy="36" rx="24" ry="19" fill="#e8941a"/>
+          <!-- 头 -->
+          <circle cx="55" cy="55" r="21" fill="#c8946a"/>
+          <!-- 身体 -->
+          <path d="M34,76 Q32,110 30,148 L80,148 Q78,110 76,76 Z" fill="#f5a623" opacity=".85"/>
+          <!-- 外卖箱 -->
+          <rect x="64" y="74" width="36" height="50" rx="4" fill="#e8941a" opacity=".9"/>
+          <text x="82" y="104" font-family="Arial Black" font-size="13" fill="white" text-anchor="middle" font-weight="900">M</text>
+          <!-- 手臂 -->
+          <path d="M34,86 Q18,100 10,116" stroke="#c8946a" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M76,86 Q92,98 100,114" stroke="#c8946a" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <!-- 腿 -->
+          <line x1="42" y1="148" x2="38" y2="188" stroke="#2a2018" stroke-width="10" stroke-linecap="round"/>
+          <line x1="68" y1="148" x2="72" y2="188" stroke="#2a2018" stroke-width="10" stroke-linecap="round"/>
+          <!-- 满减标签 -->
+          <rect x="-10" y="52" width="38" height="20" rx="10" fill="rgba(200,64,26,.85)"/>
+          <text x="9" y="66" font-size="9" fill="white" text-anchor="middle" font-weight="700">满减</text>
+          <!-- 标注 -->
+          <text x="55" y="208" font-family="Noto Serif SC,serif" font-size="13" fill="#f5a623" text-anchor="middle" font-weight="700">美团</text>
+          <text x="55" y="224" font-size="10" fill="rgba(245,166,35,.5)" text-anchor="middle">约700万骑手</text>
+        </g>
+
+        <!-- ── 饿了么（中） ── -->
+        <g transform="translate(145,180)">
+          <!-- 蓝帽 -->
+          <ellipse cx="55" cy="26" rx="30" ry="22" fill="#4db8e8" opacity=".9"/>
+          <path d="M25,26 Q25,12 55,12 Q85,12 85,26" fill="#3aa0d0"/>
+          <!-- 头 -->
+          <circle cx="55" cy="50" r="22" fill="#c8946a"/>
+          <!-- 眼镜 -->
+          <circle cx="47" cy="48" r="7" fill="none" stroke="#2a1a08" stroke-width="1.5"/>
+          <circle cx="63" cy="48" r="7" fill="none" stroke="#2a1a08" stroke-width="1.5"/>
+          <line x1="54" y1="48" x2="56" y2="48" stroke="#2a1a08" stroke-width="1.5"/>
+          <!-- 身体 -->
+          <path d="M34,72 Q32,104 30,140 L80,140 Q78,104 76,72 Z" fill="#4db8e8" opacity=".85"/>
+          <!-- 手 -->
+          <path d="M34,84 Q18,98 10,114" stroke="#c8946a" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M76,84 Q92,96 100,112" stroke="#c8946a" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <!-- 腿 -->
+          <line x1="42" y1="140" x2="36" y2="178" stroke="#2a2018" stroke-width="10" stroke-linecap="round"/>
+          <line x1="68" y1="140" x2="74" y2="172" stroke="#2a2018" stroke-width="10" stroke-linecap="round"/>
+          <!-- 标注 -->
+          <text x="55" y="198" font-family="Noto Serif SC,serif" font-size="12" fill="#4db8e8" text-anchor="middle" font-weight="700">淘宝闪购</text>
+          <text x="55" y="214" font-size="10" fill="rgba(77,184,232,.5)" text-anchor="middle">约400万骑手</text>
+          <!-- 百亿补贴气泡 -->
+          <rect x="72" y="-8" width="62" height="22" rx="11" fill="rgba(200,168,106,.85)"/>
+          <text x="103" y="7" font-size="9" fill="#1e1c18" text-anchor="middle" font-weight="700">百亿补贴</text>
+        </g>
+
+        <!-- ── 京东（右） ── -->
+        <g transform="translate(270,100)">
+          <!-- 红帽 -->
+          <path d="M30,32 Q30,8 58,8 Q86,8 86,32 L86,38 L30,38 Z" fill="#e04040" opacity=".9"/>
+          <path d="M26,38 L90,38" stroke="#c02020" stroke-width="3" stroke-linecap="round"/>
+          <!-- 头 -->
+          <circle cx="58" cy="58" r="22" fill="#c8946a"/>
+          <!-- 笑容 -->
+          <path d="M48,62 Q58,70 68,62" fill="none" stroke="#2a1a08" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- 身体 -->
+          <path d="M36,80 Q34,114 32,150 L84,150 Q82,114 80,80 Z" fill="#e04040" opacity=".85"/>
+          <!-- JD徽章 -->
+          <circle cx="58" cy="110" r="14" fill="white" opacity=".9"/>
+          <text x="58" y="115" font-family="Arial Black" font-size="11" fill="#e04040" text-anchor="middle" font-weight="900">JD</text>
+          <!-- 手臂 -->
+          <path d="M36,94 Q20,108 14,124" stroke="#c8946a" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M80,94 Q96,106 102,120" stroke="#c8946a" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <!-- 0%牌子 -->
+          <rect x="96" y="114" width="46" height="28" rx="4" fill="#e04040"/>
+          <text x="119" y="133" font-family="Noto Serif SC,serif" font-size="14" fill="white" text-anchor="middle" font-weight="900">0%</text>
+          <!-- 腿 -->
+          <line x1="44" y1="150" x2="40" y2="190" stroke="#2a2018" stroke-width="10" stroke-linecap="round"/>
+          <line x1="72" y1="150" x2="76" y2="190" stroke="#2a2018" stroke-width="10" stroke-linecap="round"/>
+          <!-- 标注 -->
+          <text x="58" y="212" font-family="Noto Serif SC,serif" font-size="13" fill="#e04040" text-anchor="middle" font-weight="700">京东外卖</text>
+          <text x="58" y="228" font-size="10" fill="rgba(224,64,64,.5)" text-anchor="middle">搅局者</text>
+          <!-- 0佣金气泡 -->
+          <rect x="60" y="-12" width="52" height="22" rx="11" fill="rgba(77,184,232,.85)"/>
+          <text x="86" y="3" font-size="9" fill="white" text-anchor="middle" font-weight="700">0佣金</text>
+        </g>
+
+        <!-- VS文字 -->
+        <text x="210" y="320" font-family="Noto Serif SC,serif" font-size="48" font-weight="900"
+          fill="rgba(200,168,106,.06)" text-anchor="middle">VS</text>
+      </svg>
+    </div>
+  </div>
+  <div class="hero-stripe"><span></span><span></span><span></span></div>
+</section>
+
+<!-- ═══════════════════════════════════
+  S1: 战局总览 — 三平台格局
+═══════════════════════════════════ -->
+<section class="chapter mid" id="s1">
+  <div class="ch-bg-word" style="font-size:clamp(80px,16vw,220px);color:rgba(200,168,106,.035)" aria-hidden="true">战局</div>
+  <div class="ch-inner">
+    <div class="ch-num fade-in">CHAPTER 01 · 战局</div>
+    <h2 class="ch-title fade-in">三平台血拼，<br>一场<span class="hl">所有人都在受伤</span>的<br>价格战</h2>
+
+    <p class="body-p fade-in"><strong style="color:var(--cream)">从消费者视角看，外卖越来越便宜了——我的手机屏幕上满是"满20减18""百亿补贴""0元外卖"。</strong>但翻开财报，画风截然不同。<span class="mt">美团</span>为守住约六成份额被迫跟进补贴；<span class="el">淘宝闪购背靠阿里百亿补贴闪电扩张</span>；<span class="jd">京东以0佣金+品质外卖双旗搅局</span>。三方在一个季度内合计烧掉超千亿——<strong>我享受的每一分优惠，背后都有人在出血。</strong></p>
+    <p class="body-p fade-in">翻开财报，画风触目惊心：<strong>美团2024年还净赚358亿，2025年直接由盈转亏234亿</strong>；阿里Q3营销费665亿同比暴增104.8%，经营利润骤降296亿；京东Q2新业务亏损148亿，集团净利润腰斩。这就引出一个不得不问的问题：<strong>价格战越打越狠，到底谁在让利？</strong></p>
+
+    <!-- 市场份额全幅条 -->
+    <div class="fade-in" style="margin:40px 0">
+      <div style="font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:14px;text-transform:uppercase">2025年中期市场份额估算</div>
+      <div id="shareBar" style="display:flex;height:60px;gap:2px;border-radius:2px;overflow:hidden">
+        <div style="flex:0;background:var(--orange2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;transition:flex 1.8s cubic-bezier(.4,0,.2,1)" data-flex="44">美团 ~44%</div>
+        <div style="flex:0;background:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;transition:flex 1.8s cubic-bezier(.4,0,.2,1)" data-flex="25">饿了么 ~25%</div>
+        <div style="flex:0;background:var(--red);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;transition:flex 1.8s cubic-bezier(.4,0,.2,1)" data-flex="22">京东 ~22%</div>
+        <div style="flex:0;background:rgba(150,140,110,.45);display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(0,0,0,.5);transition:flex 1.8s cubic-bezier(.4,0,.2,1)" data-flex="9">其他</div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:8px">⚠ 格局剧烈变动中，各方口径差异可达5—10个百分点</div>
+    </div>
+
+    <!-- 三平台对比卡 -->
+    <div class="p3grid fade-in">
+      <div class="p3card mt">
+        <h4>● 美团</h4>
+        <div class="row"><span>市场份额</span><span class="val g">约65%</span></div>
+        <div class="row"><span>2024年营收</span><span class="val g">3376亿元</span></div>
+        <div class="row"><span>净利润</span><span class="val g">+358亿元</span></div>
+        <div class="row"><span>综合佣金率</span><span class="val r">6%—26%</span></div>
+        <div class="row"><span>骑手规模</span><span class="val n">约700万</span></div>
+      </div>
+      <div class="p3card el">
+        <h4>● 淘宝闪购（饿了么）</h4>
+        <div class="row"><span>市场份额</span><span class="val n">约33%</span></div>
+        <div class="row"><span>本地生活营收</span><span class="val g">509亿元</span></div>
+        <div class="row"><span>亏损变化</span><span class="val g">同比收窄79%</span></div>
+        <div class="row"><span>基础佣金率</span><span class="val r">6%—10%</span></div>
+        <div class="row"><span>骑手规模</span><span class="val n">约400万</span></div>
+      </div>
+      <div class="p3card jd">
+        <h4>● 京东外卖</h4>
+        <div class="row"><span>入场时间</span><span class="val n">2025年2月</span></div>
+        <div class="row"><span>日订单峰值</span><span class="val g">2500万单+</span></div>
+        <div class="row"><span>盈亏状态</span><span class="val r">亏损扩张期</span></div>
+        <div class="row"><span>初期佣金率</span><span class="val g">0%（限时）</span></div>
+        <div class="row"><span>长期承诺上限</span><span class="val n">≤5%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+  S2: 美团财报 — 从巨亏到暴利
+═══════════════════════════════════ -->
+<div class="cb fade-in"><h4>美团营收与净利润趋势（2019-2025）<span class="cal g">GAAP</span></h4><div class="cb-d">2025年由盈转亏：全年净亏损234亿元，价格战吞噬了全部利润</div><canvas id="mtRevChart" height="200"></canvas><div class="cb-n">数据来源：美团(03690.HK)年度业绩报告 | 单位：亿元人民币</div></div>
+
+<section class="chapter darker" id="s2">
+  <div class="ch-bg-word" style="font-size:clamp(100px,20vw,260px);color:rgba(245,166,35,.04)" aria-hidden="true">美团</div>
+  <div class="ch-inner">
+    <div class="ch-num fade-in">CHAPTER 02 · 美团</div>
+    <h2 class="ch-title fade-in"><span class="hl-mt">美团</span>：<br>从暴利358亿到血亏234亿，<br><span style="color:var(--orange)">价格战的真实代价</span></h2>
+
+    <p class="body-p fade-in">2021年，美团净亏损232亿元；2024年，净利润358亿元，市场一片惊叹。然而2025年价格战全面升级后——<strong>美团全年由盈转亏，净亏损234亿元</strong>，核心本地商业Q3单季经营亏损141亿元。销售及营销开支从2024年的640亿飙升至<strong>1,029亿元，同比激增60.9%</strong>。但即时配送总单量Q3同比增长17%，年交易用户突破8亿——在疯狂的价格战中，美团用规模优势和生态协同分摊了亏损压力。</p>
+
+    <!-- 获奖作品风格：大字数据冲击 + 便利贴数据卡 -->
+    <div class="fade-in" style="display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin:36px 0;background:rgba(200,168,106,.1)">
+      <div class="sticky-note red">
+        <div class="sn-num" style="color:#c84020">-234<span style="font-size:.45em">亿</span></div>
+        <div class="sn-lbl">2025全年净亏损（2024年为+358亿）</div>
+      </div>
+      <div class="sticky-note red">
+        <div class="sn-num" style="color:#c84020">1,029<span style="font-size:.45em">亿</span></div>
+        <div class="sn-lbl">2025销售营销开支（+60.9%）</div>
+      </div>
+      <div class="sticky-note blue">
+        <div class="sn-num" style="color:#0077a0">3,649<span style="font-size:.45em">亿</span></div>
+        <div class="sn-lbl">2025全年营收（同比+8.1%）</div>
+      </div>
+      <div class="sticky-note">
+        <div class="sn-num">8<span style="font-size:.45em">亿+</span></div>
+        <div class="sn-lbl">年交易用户数，创历史新高</div>
+      </div>
+    </div>
+
+    <!-- 净利润趋势 SVG — 手绘风折线 -->
+    <div class="illo-block fade-in">
+      <div style="font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:16px;text-transform:uppercase">美团净利润走势（2019—2024 / 亿元）</div>
+      <svg viewBox="0 0 760 320" width="100%" style="display:block">
+        <defs>
+          <filter id="hsketch">
+            <feTurbulence type="fractalNoise" baseFrequency="0.02 0.08" numOctaves="2" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.2"/>
+          </filter>
+          <linearGradient id="profitArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6aaa7a" stop-opacity=".3"/>
+            <stop offset="100%" stop-color="#6aaa7a" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 纸张底色 -->
+        <rect width="760" height="220" fill="rgba(200,168,106,.04)" rx="3"/>
+
+        <!-- 格线（手绘感：不完全平直） -->
+        <g stroke="rgba(200,168,106,.08)" stroke-width="1" filter="url(#hsketch)">
+          <line x1="70" y1="40" x2="730" y2="40"/>
+          <line x1="70" y1="90" x2="730" y2="90"/>
+          <line x1="70" y1="150" x2="730" y2="150"/><!-- 零线 -->
+          <line x1="70" y1="210" x2="730" y2="210"/>
+          <line x1="70" y1="260" x2="730" y2="260"/>
+        </g>
+
+        <!-- 零线（特殊高亮） -->
+        <line x1="70" y1="150" x2="730" y2="150" stroke="rgba(200,168,106,.25)" stroke-width="1.5" stroke-dasharray="6,4"/>
+        <text x="58" y="154" font-size="9" fill="rgba(200,168,106,.4)" text-anchor="end">0</text>
+
+        <!-- Y轴标签 -->
+        <g font-size="9" fill="rgba(200,168,106,.4)" text-anchor="end">
+          <text x="58" y="44">+400亿</text>
+          <text x="58" y="94">+200亿</text>
+          <text x="58" y="214">-100亿</text>
+          <text x="58" y="264">-250亿</text>
+        </g>
+
+        <!-- 数据：-22,+47,-232,-67,+138,+358 -->
+        <!-- y=150时为0, 每100=50px, 最大300=150px -->
+        <!-- -22→150+11=161, +47→150-23.5=126.5, -232→150+116=266, -67→150+33.5=183.5, +138→150-69=81, +358→150-179=应是-29,但截断到35 -->
+        <!-- 限制y最小35 -->
+
+        <!-- 盈利区域填充（230以后） -->
+        <polygon points="510,126.5 510,150 620,150 620,81 730,35 730,150 620,150"
+          fill="url(#profitArea)"/>
+
+        <!-- 亏损区域标记 -->
+        <polygon points="290,150 400,266 510,183.5 510,150"
+          fill="rgba(200,64,26,.08)"/>
+
+        <!-- 主折线 — 粗手绘风 -->
+        <polyline points="180,161 290,126.5 400,266 510,183.5 620,81 730,35"
+          fill="none" stroke="rgba(200,168,106,.35)" stroke-width="1.5" filter="url(#hsketch)"/>
+
+        <!-- 亏损段加红 -->
+        <polyline points="290,126.5 400,266 510,183.5"
+          fill="none" stroke="#c84020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- 盈利段加绿 -->
+        <polyline points="620,81 730,35"
+          fill="none" stroke="#6aaa7a" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- 数据点 -->
+        <circle cx="180" cy="161" r="6" fill="#c84020" stroke="var(--paper-darker)" stroke-width="2"/>
+        <circle cx="290" cy="126.5" r="6" fill="#6aaa7a" stroke="var(--paper-darker)" stroke-width="2"/>
+        <circle cx="400" cy="266" r="9" fill="#c84020" stroke="var(--paper-darker)" stroke-width="2"/>
+        <circle cx="510" cy="183.5" r="6" fill="#c84020" stroke="var(--paper-darker)" stroke-width="2"/>
+        <circle cx="620" cy="81" r="7" fill="#6aaa7a" stroke="var(--paper-darker)" stroke-width="2"/>
+        <circle cx="730" cy="35" r="10" fill="#6aaa7a" stroke="var(--paper-darker)" stroke-width="2"/>
+
+        <!-- 数值标签 -->
+        <g font-size="11" text-anchor="middle" font-weight="700">
+          <text x="180" y="180" fill="#c84020">-22</text>
+          <text x="290" y="114" fill="#6aaa7a">+47</text>
+          <text x="400" y="280" fill="#c84020" font-size="13">-232</text>
+          <text x="510" y="200" fill="#c84020">-67</text>
+          <text x="620" y="68" fill="#6aaa7a">+138</text>
+          <text x="730" y="22" fill="#6aaa7a" font-size="14">+358</text>
+        </g>
+
+        <!-- 注释气泡：2021亏损原因 -->
+        <rect x="420" y="234" width="90" height="28" rx="4" fill="#c84020" opacity=".8"/>
+        <path d="M452,262 L460,272 L468,262" fill="#c84020" opacity=".8"/>
+        <text x="465" y="252" font-size="9" fill="white" text-anchor="middle">美团优选扩张</text>
+
+        <!-- 注释气泡：2024盈利 -->
+        <rect x="644" y="30" width="78" height="24" rx="4" fill="#6aaa7a" opacity=".8"/>
+        <text x="683" y="45" font-size="9" fill="white" text-anchor="middle">历史盈利新高</text>
+
+        <!-- 年份 -->
+        <g font-size="10" fill="rgba(200,168,106,.45)" text-anchor="middle">
+          <text x="180" y="300">2019</text>
+          <text x="290" y="300">2020</text>
+          <text x="400" y="300">2021</text>
+          <text x="510" y="300">2022</text>
+          <text x="620" y="300">2023</text>
+          <text x="730" y="300">2024</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 盈利结构拆解：三层信息图 -->
+    <div class="illo-block fade-in">
+      <div style="font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:16px;text-transform:uppercase">核心本地商业：高毛利业务占比演变</div>
+      <svg viewBox="0 0 700 200" width="100%" style="display:block">
+        <rect width="700" height="200" fill="rgba(200,168,106,.03)" rx="3"/>
+        <!-- 两条折线：配送占比↓ vs 佣金+营销↑ -->
+        <!-- 配送: 45.5→43.2→41.8→40.0  佣金: 51.5→53.4→54.8→56.3 -->
+        <!-- 节点x: 120,270,420,580  y映射: 60%=20, 35%=170, 每1%=6px -->
+        <!-- 配送: 45.5→(60-45.5)*6+20=107, 43.2→119.2, 41.8→127.2, 40→140 -->
+        <!-- 佣金: 51.5→77, 53.4→65.6, 54.8→57.2, 56.3→47.8 -->
+
+        <g stroke="rgba(200,168,106,.06)" stroke-width="1">
+          <line x1="80" y1="50" x2="640" y2="50"/>
+          <line x1="80" y1="100" x2="640" y2="100"/>
+          <line x1="80" y1="150" x2="640" y2="150"/>
+        </g>
+        <g font-size="9" fill="rgba(200,168,106,.4)" text-anchor="end">
+          <text x="72" y="54">58%</text>
+          <text x="72" y="104">50%</text>
+          <text x="72" y="154">42%</text>
+        </g>
+
+        <!-- 配送折线 -->
+        <polyline points="120,107 270,119 420,127 580,140"
+          fill="none" stroke="rgba(138,122,90,.6)" stroke-width="2.5" stroke-dasharray="6,3"/>
+        <!-- 佣金折线 -->
+        <polyline points="120,77 270,66 420,57 580,48"
+          fill="none" stroke="var(--orange2)" stroke-width="3"/>
+
+        <!-- 数据点 -->
+        <g fill="rgba(138,122,90,.7)">
+          <circle cx="120" cy="107" r="5"/>
+          <circle cx="270" cy="119" r="5"/>
+          <circle cx="420" cy="127" r="5"/>
+          <circle cx="580" cy="140" r="5"/>
+        </g>
+        <g fill="var(--orange2)">
+          <circle cx="120" cy="77" r="6" stroke="var(--paper-darker)" stroke-width="1.5"/>
+          <circle cx="270" cy="66" r="6" stroke="var(--paper-darker)" stroke-width="1.5"/>
+          <circle cx="420" cy="57" r="6" stroke="var(--paper-darker)" stroke-width="1.5"/>
+          <circle cx="580" cy="48" r="8" stroke="var(--paper-darker)" stroke-width="1.5"/>
+        </g>
+
+        <!-- 标签 -->
+        <text x="120" y="94" font-size="10" fill="rgba(138,122,90,.7)" text-anchor="middle">45.5%</text>
+        <text x="580" y="157" font-size="10" fill="rgba(138,122,90,.7)" text-anchor="middle">40.0%</text>
+        <text x="120" y="64" font-size="10" fill="var(--orange2)" text-anchor="middle">51.5%</text>
+        <text x="580" y="36" font-size="11" fill="var(--orange2)" font-weight="700" text-anchor="middle">56.3%</text>
+
+        <!-- X轴 -->
+        <g font-size="10" fill="rgba(200,168,106,.45)" text-anchor="middle">
+          <text x="120" y="178">2022 Q4</text>
+          <text x="270" y="178">2023 Q2</text>
+          <text x="420" y="178">2023 Q4</text>
+          <text x="580" y="178">2024 Q4</text>
+        </g>
+
+        <!-- 图例 -->
+        <line x1="90" y1="193" x2="110" y2="193" stroke="rgba(138,122,90,.6)" stroke-width="2" stroke-dasharray="4,2"/>
+        <text x="116" y="197" font-size="10" fill="rgba(200,168,106,.6)">配送服务（低毛利，持续亏损）</text>
+        <line x1="370" y1="193" x2="390" y2="193" stroke="var(--orange2)" stroke-width="2"/>
+        <text x="396" y="197" font-size="10" fill="var(--orange2)">佣金+营销服务（高毛利）↑</text>
+      </svg>
+    </div>
+
+    <div class="quote-block fade-in" data-label="关键数据">
+      <p class="q-text">美团仅向商家收取的佣金和营销费，已占全国餐饮行业全部收入的<strong style="color:var(--orange2)">4.5%</strong>，较2021年翻了一番。配送亏损，但佣金和营销服务的高毛利覆盖了全部亏损，并带来了历史性盈利。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+  S3: 淘宝闪购 — V型反转
+═══════════════════════════════════ -->
+<div class="cb fade-in"><h4>三平台2025年Q3营销费用对比：烧钱大战谁最狠<span class="cal e">估算</span></h4><div class="cb-d">阿里Q3营销费665亿居首，三家合计超千亿——这是价格战的真实燃料</div><canvas id="burnChart" height="220"></canvas><div class="cb-n">数据来源：各平台季度财报 | 美团Q3按全年营销费/4估算<span class="cal e">估算</span></div></div>
+
+<section class="chapter light" id="s3">
+  <div class="ch-bg-word" style="font-size:clamp(60px,12vw,180px);color:rgba(0,119,160,.05)" aria-hidden="true">饿了么</div>
+  <div class="ch-inner">
+    <div class="ch-num fade-in">CHAPTER 03 · 淘宝闪购（饿了么）</div>
+    <h2 class="ch-title fade-in"><span class="hl-el">饿了么</span>升级<br>淘宝闪购：<br>老二的困局与<span class="hl-g">反击</span></h2>
+
+    <p class="body-p fade-in">过去五年，饿了么从2020年25%份额滑落至2022年约15%，一度被视为"准出局者"。但2025年，随着阿里将"淘宝小时达"升级为<span class="el">淘宝闪购</span>，注入百亿补贴、开放顶级流量入口——上线仅6天日订单破1000万，618峰值超<strong>6000万单/天</strong>，V型反转震惊行业。</p>
+
+    <!-- 四个数据便利贴 -->
+    <div class="fade-in" style="display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin:32px 0;background:rgba(0,0,0,.08)">
+      <div class="sticky-note blue">
+        <div class="sn-num" style="color:#0077a0">509<span style="font-size:.45em">亿元</span></div>
+        <div class="sn-lbl">阿里本地生活2025财年Q1-Q3营收（同比+13%）</div>
+      </div>
+      <div class="sticky-note blue">
+        <div class="sn-num" style="color:#0077a0">-79<span style="font-size:.45em">%</span></div>
+        <div class="sn-lbl">同期亏损收窄幅度，走向盈亏平衡</div>
+      </div>
+      <div class="sticky-note blue">
+        <div class="sn-num" style="color:#0077a0">6000<span style="font-size:.45em">万/天</span></div>
+        <div class="sn-lbl">淘宝闪购618日订单峰值（上线45天达成）</div>
+      </div>
+      <div class="sticky-note blue">
+        <div class="sn-num" style="color:#0077a0">500<span style="font-size:.45em">亿元</span></div>
+        <div class="sn-lbl">宣布投入补贴规模（用户+商家双端）</div>
+      </div>
+    </div>
+
+    <!-- V型反转折线图 -->
+    <div class="illo-block fade-in">
+      <div style="font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:16px;text-transform:uppercase">饿了么市场份额变化（%）</div>
+      <svg viewBox="0 0 700 280" width="100%" style="display:block">
+        <defs>
+          <linearGradient id="vBlue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4db8e8" stop-opacity=".2"/>
+            <stop offset="100%" stop-color="#4db8e8" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect width="700" height="220" fill="rgba(0,0,0,.02)" rx="3"/>
+
+        <g stroke="rgba(0,0,0,.06)" stroke-width="1">
+          <line x1="70" y1="40" x2="660" y2="40"/>
+          <line x1="70" y1="100" x2="660" y2="100"/>
+          <line x1="70" y1="160" x2="660" y2="160"/>
+          <line x1="70" y1="220" x2="660" y2="220"/>
+        </g>
+        <g font-size="9" fill="rgba(0,0,0,.35)" text-anchor="end">
+          <text x="62" y="44">35%</text>
+          <text x="62" y="104">25%</text>
+          <text x="62" y="164">15%</text>
+          <text x="62" y="224">5%</text>
+        </g>
+
+        <!-- 面积填充 -->
+        <polygon points="110,100 190,112 290,160 370,144 450,132 565,82 655,52 655,220 110,220"
+          fill="url(#vBlue)"/>
+
+        <!-- 下降段（红） -->
+        <polyline points="110,100 190,112 290,160"
+          fill="none" stroke="rgba(180,60,60,.7)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- 反弹段（蓝） -->
+        <polyline points="290,160 370,144 450,132 565,82 655,52"
+          fill="none" stroke="#4db8e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- 谷底点 -->
+        <circle cx="290" cy="160" r="9" fill="#c84020" stroke="white" stroke-width="2.5"/>
+        <text x="290" y="178" font-size="10" fill="#c84020" text-anchor="middle" font-weight="700">~15% 谷底</text>
+
+        <!-- 反弹终点 -->
+        <circle cx="655" cy="52" r="9" fill="#4db8e8" stroke="white" stroke-width="2.5"/>
+        <text x="655" y="40" font-size="12" fill="#4db8e8" text-anchor="middle" font-weight="700">~32%</text>
+
+        <!-- 淘宝闪购上线标线 -->
+        <line x1="530" y1="25" x2="530" y2="235" stroke="rgba(77,184,232,.2)" stroke-width="1" stroke-dasharray="5,3"/>
+        <text x="535" y="22" font-size="10" fill="#4db8e8">淘宝闪购上线</text>
+
+        <!-- 大V字装饰 -->
+        <text x="400" y="120" font-family="Noto Serif SC,serif" font-size="72" font-weight="900" fill="rgba(77,184,232,.05)" text-anchor="middle">V型反转</text>
+
+        <g font-size="10" fill="rgba(0,0,0,.4)" text-anchor="middle">
+          <text x="110" y="248">2020</text>
+          <text x="190" y="248">2021</text>
+          <text x="290" y="248">2022</text>
+          <text x="370" y="248">2023</text>
+          <text x="450" y="248">2024初</text>
+          <text x="565" y="248">2025.5</text>
+          <text x="655" y="248">618峰值</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+  S4: 京东 — 0佣金解剖
+═══════════════════════════════════ -->
+<section class="chapter mid" id="s4">
+  <div class="ch-bg-word" style="font-size:clamp(100px,20vw,260px);color:rgba(224,64,64,.04)" aria-hidden="true">京东</div>
+  <div class="ch-inner">
+    <div class="ch-num fade-in">CHAPTER 04 · 京东外卖</div>
+    <h2 class="ch-title fade-in"><span class="hl-jd">京东</span>：0佣金入场，<br>是真让利还是<span class="hl">商业棋局</span>？</h2>
+
+    <p class="body-p fade-in">2025年2月，京东高调宣布进军外卖，祭出"品质堂食""全年免佣""骑手五险一金"三张王牌，直击行业痛点。但仔细看：<strong>0佣金是有时限的</strong>——5月1日前入驻享受全年免佣，之后长期佣金率"不超过5%"。京东目前仍处快速烧钱阶段，<strong>单日盈亏平衡需500万单以上</strong>。</p>
+
+    <div class="quote-block fade-in" data-label="分析观点">
+      <p class="q-text">「京东的0佣金是一把刀，刀锋对准的是行业高佣金的顽疾，但当它入鞘之后，这把刀还在不在，才是关键。」</p>
+    </div>
+
+    <!-- 佣金对比图 -->
+    <div class="fade-in" style="margin:36px 0">
+      <div style="font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:20px;text-transform:uppercase">三平台商家综合佣金率对比</div>
+      <div class="bar-row">
+        <div class="bar-label" style="color:var(--orange2)">● 美团</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="background:var(--orange2)" data-w="76%">综合~22%</div>
+        </div>
+        <div class="bar-tip">20%—26%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label" style="color:var(--blue)">● 饿了么</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="background:var(--blue)" data-w="40%">基础~8%</div>
+        </div>
+        <div class="bar-tip">6%—10%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label" style="color:var(--red)">● 京东 初期</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="background:var(--red)" data-w="4%"></div>
+        </div>
+        <div class="bar-tip" style="color:var(--green)">0%（限时）</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label" style="color:rgba(224,64,64,.6)">● 京东 长期</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="background:rgba(224,64,64,.5)" data-w="16%">≤5%</div>
+        </div>
+        <div class="bar-tip">承诺上限</div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:10px">⚠ 柱长示意相对高低，实际因商家规模、城市、活动参与度差异显著</div>
+    </div>
+
+    <!-- 三平台日订单增长 -->
+    <div class="illo-block fade-in">
+      <div style="font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:16px;text-transform:uppercase">三平台日订单竞争（万单/日）</div>
+      <svg viewBox="0 0 700 280" width="100%" style="display:block">
+        <rect width="700" height="220" fill="rgba(200,168,106,.03)" rx="3"/>
+        <g stroke="rgba(200,168,106,.07)" stroke-width="1">
+          <line x1="70" y1="40" x2="660" y2="40"/>
+          <line x1="70" y1="100" x2="660" y2="100"/>
+          <line x1="70" y1="160" x2="660" y2="160"/>
+          <line x1="70" y1="220" x2="660" y2="220"/>
+        </g>
+        <g font-size="9" fill="rgba(200,168,106,.4)" text-anchor="end">
+          <text x="62" y="44">12000万</text>
+          <text x="62" y="104">8000万</text>
+          <text x="62" y="164">4000万</text>
+          <text x="62" y="224">0</text>
+        </g>
+        <!-- x节点: 100,200,300,400,500,600,680 -->
+        <!-- 美团: 6000,6200,6000,5800,6000,12000,10000  y=220-(v/12000)*180 -->
+        <!-- 饿了么: 2000,2000,2000,2000,4000,6000,8000 -->
+        <!-- 京东: 0,10,50,100,1000,2500,2000 -->
+
+        <!-- 美团 -->
+        <polyline points="100,130 200,127 300,130 400,133 500,130 600,40 680,70"
+          fill="none" stroke="var(--orange2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- 饿了么 -->
+        <polyline points="100,190 200,190 300,190 400,190 500,160 600,130 680,100"
+          fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- 京东 -->
+        <polyline points="100,220 200,219.9 300,219.3 400,218.5 500,205 600,183 680,190"
+          fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- 关键事件标线 -->
+        <line x1="200" y1="25" x2="200" y2="235" stroke="rgba(224,64,64,.15)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="205" y="23" font-size="9" fill="rgba(224,64,64,.55)">京东入场</text>
+        <line x1="500" y1="25" x2="500" y2="235" stroke="rgba(77,184,232,.15)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="505" y="23" font-size="9" fill="rgba(77,184,232,.55)">淘宝闪购</text>
+
+        <!-- 峰值标注 -->
+        <circle cx="600" cy="40" r="7" fill="var(--orange2)" stroke="var(--paper-dark)" stroke-width="2"/>
+        <text x="606" y="32" font-size="10" fill="var(--orange2)">1.2亿</text>
+        <circle cx="680" cy="100" r="6" fill="var(--blue)" stroke="var(--paper-dark)" stroke-width="2"/>
+        <text x="686" y="98" font-size="10" fill="var(--blue)">8000万</text>
+        <circle cx="600" cy="183" r="6" fill="var(--red)" stroke="var(--paper-dark)" stroke-width="2"/>
+        <text x="606" y="181" font-size="10" fill="var(--red)">2500万</text>
+
+        <g font-size="9" fill="rgba(200,168,106,.4)" text-anchor="middle">
+          <text x="100" y="255">2024底</text>
+          <text x="200" y="255">2025.2</text>
+          <text x="300" y="255">2025.3</text>
+          <text x="400" y="255">2025.4</text>
+          <text x="500" y="255">2025.5</text>
+          <text x="600" y="255">2025.6</text>
+          <text x="680" y="255">2025.7</text>
+        </g>
+
+        <!-- 图例 -->
+        <line x1="80" y1="272" x2="96" y2="272" stroke="var(--orange2)" stroke-width="2"/>
+        <text x="102" y="276" font-size="10" fill="rgba(200,168,106,.6)">美团</text>
+        <line x1="152" y1="272" x2="168" y2="272" stroke="var(--blue)" stroke-width="2"/>
+        <text x="174" y="276" font-size="10" fill="rgba(200,168,106,.6)">淘宝闪购（饿了么）</text>
+        <line x1="320" y1="272" x2="336" y2="272" stroke="var(--red)" stroke-width="2"/>
+        <text x="342" y="276" font-size="10" fill="rgba(200,168,106,.6)">京东外卖</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ 全幅过渡屏：用户vs商家对比（左右分区，不重叠）═══ -->
+<div style="background:#0f0d0a;position:relative;overflow:hidden;padding-bottom:64px">
+
+  <!-- 人物区：左右分区，上方 -->
+  <div style="display:flex;align-items:flex-end;min-height:420px;position:relative">
+
+    <!-- 左：用户（绿色） -->
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:48px 5vw 24px;position:relative">
+      <!-- 用户人物SVG -->
+      <svg viewBox="0 0 160 260" width="160" height="200" style="display:block;margin:0 auto">
+        <!-- 百亿补贴气泡 -->
+        <rect x="60" y="0" width="78" height="26" rx="13" fill="rgba(200,130,40,.9)"/>
+        <text x="99" y="17" font-size="11" fill="white" text-anchor="middle" font-weight="700">百亿补贴</text>
+        <!-- 满减气泡 -->
+        <rect x="-8" y="30" width="66" height="24" rx="12" fill="rgba(200,64,26,.85)"/>
+        <text x="25" y="46" font-size="10" fill="white" text-anchor="middle" font-weight="700">满减-20元</text>
+        <!-- 头 -->
+        <circle cx="80" cy="76" r="36" fill="none" stroke="rgba(106,170,122,.7)" stroke-width="2.5"/>
+        <!-- 笑脸 -->
+        <path d="M64,82 Q80,94 96,82" fill="none" stroke="rgba(106,170,122,.7)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="68" cy="72" r="4" fill="rgba(106,170,122,.7)"/>
+        <circle cx="92" cy="72" r="4" fill="rgba(106,170,122,.7)"/>
+        <!-- 身体 -->
+        <path d="M56,112 Q54,145 52,185 L108,185 Q106,145 104,112 Z" fill="none" stroke="rgba(106,170,122,.65)" stroke-width="2.5"/>
+        <!-- 手机 -->
+        <path d="M56,126 Q38,142 28,162" stroke="rgba(106,170,122,.6)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="18" y="158" width="18" height="28" rx="3" fill="rgba(106,170,122,.2)" stroke="rgba(106,170,122,.5)" stroke-width="1.5"/>
+        <!-- 腿 -->
+        <line x1="64" y1="185" x2="58" y2="225" stroke="rgba(106,170,122,.55)" stroke-width="6" stroke-linecap="round"/>
+        <line x1="96" y1="185" x2="102" y2="225" stroke="rgba(106,170,122,.55)" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+
+      <!-- 用户数据卡（人物下方，不重叠） -->
+      <div style="margin-top:20px;text-align:center">
+        <div style="font-family:'Noto Serif SC',serif;font-size:15px;font-weight:700;color:rgba(106,170,122,.9);margin-bottom:12px">用户视角</div>
+        <div style="background:rgba(106,170,122,.08);border:1px solid rgba(106,170,122,.2);border-radius:6px;padding:16px 20px">
+          <div style="font-size:13px;color:rgba(106,170,122,.7);margin-bottom:6px">实付 ↓17.8元 / 原价28.8元</div>
+          <div style="font-size:13px;color:rgba(106,170,122,.7);margin-bottom:10px">佣金+满减 由谁承担？</div>
+          <div style="font-family:'Noto Serif SC',serif;font-size:18px;font-weight:700;color:rgba(106,170,122,.95)">省了 38%！</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中间：问号 -->
+    <div style="flex:0 0 80px;display:flex;align-items:center;justify-content:center;padding-bottom:60px">
+      <div style="font-family:'Noto Serif SC',serif;font-size:72px;font-weight:900;color:rgba(200,168,106,.12);line-height:1">?</div>
+    </div>
+
+    <!-- 右：商家（红色） -->
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:48px 5vw 24px;position:relative">
+      <!-- 商家人物SVG -->
+      <svg viewBox="0 0 180 260" width="160" height="200" style="display:block;margin:0 auto">
+        <!-- 账单气泡（右上） -->
+        <rect x="100" y="2" width="78" height="72" rx="5" fill="rgba(200,64,26,.12)" stroke="rgba(200,64,26,.35)" stroke-width="1.5" transform="rotate(6,139,38)"/>
+        <text x="139" y="22" font-size="9" fill="rgba(200,64,26,.85)" text-anchor="middle" transform="rotate(6,139,22)">佣金 22元</text>
+        <text x="139" y="37" font-size="9" fill="rgba(200,64,26,.85)" text-anchor="middle" transform="rotate(6,139,37)">满减 8元</text>
+        <text x="139" y="55" font-size="10" fill="rgba(200,64,26,.95)" text-anchor="middle" font-weight="700" transform="rotate(6,139,55)">实得仅8元↓</text>
+        <!-- 头 -->
+        <circle cx="70" cy="76" r="36" fill="none" stroke="rgba(200,64,26,.65)" stroke-width="2.5"/>
+        <!-- 愁苦表情 -->
+        <path d="M54,84 Q70,74 86,84" fill="none" stroke="rgba(200,64,26,.65)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="58" cy="70" r="4" fill="rgba(200,64,26,.65)"/>
+        <circle cx="82" cy="70" r="4" fill="rgba(200,64,26,.65)"/>
+        <!-- 汗珠 -->
+        <path d="M90,52 Q94,46 92,42 Q89,38 87,42 Q85,46 88,52 Z" fill="rgba(200,64,26,.5)"/>
+        <!-- 身体 -->
+        <path d="M46,112 Q44,145 42,185 L98,185 Q96,145 94,112 Z" fill="none" stroke="rgba(200,64,26,.6)" stroke-width="2.5"/>
+        <!-- 计算器 -->
+        <path d="M94,128 Q114,142 122,160" stroke="rgba(200,64,26,.6)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="118" y="156" width="24" height="32" rx="3" fill="rgba(200,64,26,.12)" stroke="rgba(200,64,26,.4)" stroke-width="1.5"/>
+        <text x="130" y="176" font-size="9" fill="rgba(200,64,26,.85)" text-anchor="middle">-22%</text>
+        <!-- 腿 -->
+        <line x1="54" y1="185" x2="48" y2="225" stroke="rgba(200,64,26,.5)" stroke-width="6" stroke-linecap="round"/>
+        <line x1="86" y1="185" x2="92" y2="225" stroke="rgba(200,64,26,.5)" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+
+      <!-- 商家数据卡（人物下方，不重叠） -->
+      <div style="margin-top:20px;text-align:center">
+        <div style="font-family:'Noto Serif SC',serif;font-size:15px;font-weight:700;color:rgba(200,64,26,.9);margin-bottom:12px">商家视角</div>
+        <div style="background:rgba(200,64,26,.06);border:1px solid rgba(200,64,26,.2);border-radius:6px;padding:16px 20px">
+          <div style="font-size:13px;color:rgba(200,64,26,.7);margin-bottom:6px">到手 ↓8元/单</div>
+          <div style="font-size:13px;color:rgba(200,64,26,.7);margin-bottom:10px">佣金+满减成本 35元</div>
+          <div style="font-family:'Noto Serif SC',serif;font-size:18px;font-weight:700;color:rgba(200,64,26,.95)">利润仅 8%</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end 人物区 -->
+
+  <!-- 分隔线 -->
+  <div style="width:80%;margin:0 auto;height:1px;background:rgba(200,168,106,.08)"></div>
+
+  <!-- 底部文字叙事（独立区域，不与人物重叠） -->
+  <div style="text-align:center;padding:36px 8vw 0">
+    <p style="font-family:'Noto Serif SC',serif;font-size:clamp(16px,2.5vw,22px);font-weight:700;color:rgba(232,224,208,.8);margin-bottom:12px">
+      用户以为薅到了平台的羊毛——
+    </p>
+    <p style="font-family:'Noto Serif SC',serif;font-size:clamp(14px,2vw,18px);font-weight:700;color:rgba(200,64,26,.85)">
+      但"20元优惠"，有相当一部分是商家掏的
+    </p>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════
+  S5: 机制拆解 — 一笔订单的真相
+  核心：获奖作品"step by step"风格
+═══════════════════════════════════ -->
+<div class="cb fade-in"><h4>用户视角：我支付的100元，平台和商家各分多少？<span class="cal e">典型场景估算</span></h4><div class="cb-d">用户支付100元外卖订单，约35元流向平台（佣金+营销费+补贴分摊），商家最终仅剩8元利润——作为消费者，我们付的钱大部分没有变成食材</div><canvas id="costPieChart" height="220"></canvas><div class="cb-n">成本结构基于行业公开信息+商家采访综合推算<span class="cal e">估算</span></div></div>
+<div class="cb fade-in"><h4>三平台商家实际利润对比：京东最优但量小是硬伤<span class="cal e">估算</span></h4><div class="cb-d">同一份100元订单在不同平台，商家到手利润相差近5倍</div><canvas id="profitCompareChart" height="200"></canvas><div class="cb-n">京东初期虽0佣金但用户规模未成熟，部分商家日均不足5单<span class="cal e">估算</span></div></div>
+
+<section class="chapter darker" id="s5">
+  <div class="ch-bg-word" style="font-size:clamp(80px,16vw,220px);color:rgba(200,64,26,.04)" aria-hidden="true">让利</div>
+  <div class="ch-inner">
+    <div class="ch-num fade-in">CHAPTER 05 · 机制拆解</div>
+    <h2 class="ch-title fade-in">拆开一笔外卖：<br><span class="hl">你付的100元，<br>分给了谁</span>？</h2>
+
+    <p class="body-p fade-in">每一笔外卖订单背后，都是一次精密的利益分配。作为用户，我们在手机上下单支付100元——看到的优惠是"满20减18"，但看不到的是：这100元并非全部流向商家。平台的佣金、营销推广费、活动补贴分摊，层层扣除后，商家到手的钱少得可怜。那么，<strong>我付的这100元，到底分给了谁？</strong></p>
+
+
+	    <!-- ====================== 三端关系图：商家、平台、用户三角互动 ====================== -->
+	    <div class="illo-block fade-in">
+	      <div style="font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:12px;text-transform:uppercase">三方关系图解：谁付钱、谁收钱、谁让利？</div>
+	      <svg viewBox="0 0 720 600" width="100%" style="display:block">
+	        <defs>
+	          <marker id="triArrowGreen" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+	            <polygon points="0 0, 10 3.5, 0 7" fill="rgba(106,170,122,.6)"/>
+	          </marker>
+	          <marker id="triArrowOrange" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+	            <polygon points="0 0, 10 3.5, 0 7" fill="rgba(245,166,35,.7)"/>
+	          </marker>
+	          <marker id="triArrowRed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+	            <polygon points="0 0, 10 3.5, 0 7" fill="rgba(224,64,64,.7)"/>
+	          </marker>
+	          <marker id="triArrowBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+	            <polygon points="0 0, 10 3.5, 0 7" fill="rgba(77,184,232,.7)"/>
+	          </marker>
+	          <filter id="triGlow">
+	            <feGaussianBlur stdDeviation="3" result="blur"/>
+	            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+	          </filter>
+	        </defs>
+	        <rect width="720" height="560" fill="rgba(200,168,106,.02)" rx="4"/>
+
+	        <!-- ====== 用户节点（顶部居中） ====== -->
+	        <g transform="translate(290,25)">
+	          <circle cx="70" cy="36" r="48" fill="rgba(106,170,122,.04)" stroke="rgba(106,170,122,.2)" stroke-width="2" stroke-dasharray="4,3"/>
+	          <!-- 人物图标 -->
+	          <circle cx="70" cy="28" r="22" fill="none" stroke="rgba(106,170,122,.7)" stroke-width="2.5"/>
+	          <path d="M58,33 Q70,40 82,33" fill="none" stroke="rgba(106,170,122,.7)" stroke-width="2" stroke-linecap="round"/>
+	          <circle cx="62" cy="24" r="3" fill="rgba(106,170,122,.7)"/>
+	          <circle cx="78" cy="24" r="3" fill="rgba(106,170,122,.7)"/>
+	          <path d="M52,50 Q50,66 48,80 L92,80 Q90,66 88,50 Z" fill="none" stroke="rgba(106,170,122,.65)" stroke-width="2"/>
+	          <!-- 标签与数据（左右分列，更疏朗） -->
+	          <text x="70" y="100" font-family="Noto Serif SC,serif" font-size="20" font-weight="900" fill="rgba(106,170,122,.9)" text-anchor="middle" filter="url(#triGlow)">用 户</text>
+	          <text x="70" y="118" font-size="11" fill="rgba(106,170,122,.5)" text-anchor="middle">消费者</text>
+	          <rect x="2" y="126" width="136" height="40" rx="8" fill="rgba(106,170,122,.06)" stroke="rgba(106,170,122,.2)" stroke-width="1"/>
+	          <text x="70" y="143" font-size="10" fill="rgba(106,170,122,.7)" text-anchor="middle">每单支付 100 元</text>
+	          <text x="70" y="157" font-size="10" fill="rgba(106,170,122,.5)" text-anchor="middle">获得外卖 + 平台补贴</text>
+	        </g>
+
+	        <!-- ====== 平台节点（左下） ====== -->
+	        <g transform="translate(30,340)">
+	          <circle cx="75" cy="42" r="48" fill="rgba(245,166,35,.03)" stroke="rgba(245,166,35,.2)" stroke-width="2" stroke-dasharray="4,3"/>
+	          <!-- 平台建筑图标 -->
+	          <rect x="35" y="10" width="80" height="52" rx="5" fill="rgba(245,166,35,.1)" stroke="rgba(245,166,35,.35)" stroke-width="2"/>
+	          <rect x="42" y="16" width="18" height="14" rx="2" fill="rgba(245,166,35,.18)"/>
+	          <rect x="66" y="16" width="18" height="14" rx="2" fill="rgba(245,166,35,.18)"/>
+	          <rect x="90" y="16" width="18" height="14" rx="2" fill="rgba(245,166,35,.18)"/>
+	          <rect x="42" y="34" width="18" height="14" rx="2" fill="rgba(245,166,35,.18)"/>
+	          <rect x="66" y="34" width="18" height="14" rx="2" fill="rgba(245,166,35,.18)"/>
+	          <rect x="90" y="34" width="18" height="14" rx="2" fill="rgba(245,166,35,.18)"/>
+	          <rect x="52" y="52" width="46" height="8" rx="2" fill="rgba(245,166,35,.25)"/>
+	          <!-- 标签与数据 -->
+	          <text x="75" y="84" font-family="Noto Serif SC,serif" font-size="20" font-weight="900" fill="rgba(245,166,35,.9)" text-anchor="middle" filter="url(#triGlow)">平 台</text>
+	          <text x="75" y="102" font-size="11" fill="rgba(245,166,35,.5)" text-anchor="middle">美团 / 饿了么 / 京东</text>
+	          <rect x="8" y="108" width="134" height="60" rx="8" fill="rgba(245,166,35,.05)" stroke="rgba(245,166,35,.2)" stroke-width="1"/>
+	          <text x="75" y="128" font-size="10" fill="rgba(245,166,35,.7)" text-anchor="middle">收取佣金+营销费 ~27元</text>
+	          <text x="75" y="143" font-size="10" fill="rgba(245,166,35,.7)" text-anchor="middle">从商家端分流补贴 ~8元</text>
+	          <text x="75" y="157" font-size="9" fill="rgba(245,166,35,.45)" text-anchor="middle">合计抽成约 35 元/单</text>
+	        </g>
+
+	        <!-- ====== 商家节点（右下） ====== -->
+	        <g transform="translate(510,340)">
+	          <circle cx="75" cy="42" r="48" fill="rgba(200,64,26,.03)" stroke="rgba(200,64,26,.2)" stroke-width="2" stroke-dasharray="4,3"/>
+	          <!-- 店铺图标 -->
+	          <path d="M40,52 L40,64 L110,64 L110,52 Z" fill="rgba(200,64,26,.1)" stroke="rgba(200,64,26,.35)" stroke-width="2"/>
+	          <polygon points="75,6 35,38 115,38" fill="rgba(200,64,26,.1)" stroke="rgba(200,64,26,.35)" stroke-width="2"/>
+	          <rect x="60" y="44" width="30" height="14" rx="2" fill="rgba(200,64,26,.12)" stroke="rgba(200,64,26,.25)" stroke-width="1"/>
+	          <line x1="75" y1="38" x2="75" y2="50" stroke="rgba(200,64,26,.35)" stroke-width="1.5"/>
+	          <!-- 标签与数据 -->
+	          <text x="75" y="86" font-family="Noto Serif SC,serif" font-size="20" font-weight="900" fill="rgba(200,64,26,.9)" text-anchor="middle" filter="url(#triGlow)">商 家</text>
+	          <text x="75" y="104" font-size="11" fill="rgba(200,64,26,.5)" text-anchor="middle">餐饮商户</text>
+	          <rect x="8" y="110" width="134" height="60" rx="8" fill="rgba(200,64,26,.04)" stroke="rgba(200,64,26,.18)" stroke-width="1"/>
+	          <text x="75" y="130" font-size="10" fill="rgba(200,64,26,.7)" text-anchor="middle">平台转付 ~65元</text>
+	          <text x="75" y="145" font-size="10" fill="rgba(200,64,26,.7)" text-anchor="middle">食材+人工+房租 -57元</text>
+	          <text x="75" y="159" font-size="10" fill="rgba(106,170,122,.8)" text-anchor="middle" font-weight="700">到手利润仅 ~8元</text>
+	        </g>
+
+	        <!-- ═══════════════════════════════════
+	          关系连线（5条，分4层避免重叠）
+	        ═══════════════════════════════════ -->
+
+	        <!-- 第1层（最左）：用户 ↔ 平台 双向 -->
+	        <!-- 用户 → 平台：支付100元（下行实线） -->
+	        <line x1="310" y1="175" x2="120" y2="360" stroke="rgba(106,170,122,.35)" stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#triArrowGreen)"/>
+	        <rect x="168" y="240" width="108" height="22" rx="11" fill="rgba(106,170,122,.13)" stroke="rgba(106,170,122,.3)" stroke-width="1"/>
+	        <text x="222" y="255" font-size="10" fill="rgba(106,170,122,.85)" text-anchor="middle" font-weight="700">支付订单 100元</text>
+
+	        <!-- 平台 → 用户：补贴（上行虚线） -->
+	        <line x1="120" y1="360" x2="310" y2="200" stroke="rgba(77,184,232,.3)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#triArrowBlue)"/>
+	        <rect x="140" y="284" width="92" height="22" rx="11" fill="rgba(77,184,232,.08)" stroke="rgba(77,184,232,.25)" stroke-width="1"/>
+	        <text x="186" y="299" font-size="10" fill="rgba(77,184,232,.75)" text-anchor="middle">补贴+优惠券</text>
+
+	        <!-- 第2层（最右）：商家 → 用户 提供外卖（上行虚线） -->
+	        <line x1="580" y1="370" x2="400" y2="200" stroke="rgba(106,170,122,.28)" stroke-width="2" stroke-dasharray="8,5" marker-end="url(#triArrowGreen)"/>
+	        <rect x="510" y="264" width="96" height="22" rx="11" fill="rgba(106,170,122,.08)" stroke="rgba(106,170,122,.2)" stroke-width="1"/>
+	        <text x="558" y="279" font-size="10" fill="rgba(106,170,122,.65)" text-anchor="middle">提供外卖餐食</text>
+
+	        <!-- 第3层（底部上方）：商家 → 平台 佣金（左行） -->
+	        <line x1="560" y1="420" x2="165" y2="420" stroke="rgba(200,64,26,.4)" stroke-width="2" marker-end="url(#triArrowRed)"/>
+	        <rect x="300" y="398" width="120" height="22" rx="11" fill="rgba(200,64,26,.08)" stroke="rgba(200,64,26,.25)" stroke-width="1"/>
+	        <text x="360" y="413" font-size="10" fill="rgba(200,64,26,.75)" text-anchor="middle" font-weight="700">佣金+营销费 ~27元</text>
+
+	        <!-- 第4层（底部下方）：平台 → 商家 转付（右行，粗线） -->
+	        <line x1="165" y1="490" x2="500" y2="490" stroke="rgba(245,166,35,.45)" stroke-width="3" marker-end="url(#triArrowOrange)"/>
+	        <rect x="290" y="478" width="140" height="22" rx="11" fill="rgba(245,166,35,.1)" stroke="rgba(245,166,35,.35)" stroke-width="1.5"/>
+	        <text x="360" y="493" font-size="11" fill="rgba(245,166,35,.85)" text-anchor="middle" font-weight="700">扣除佣金后转付 ~65元</text>
+
+	        <!-- ====== 底部核心矛盾（独立成行） ====== -->
+	        <rect x="30" y="555" width="660" height="36" rx="8" fill="rgba(200,64,26,.06)" stroke="rgba(200,64,26,.18)" stroke-width="1.5"/>
+	        <text x="360" y="578" font-family="Noto Serif SC,serif" font-size="13" font-weight="700" fill="rgba(200,64,26,.7)" text-anchor="middle">⚠ 核心矛盾：用户享受补贴、平台抽成获利，商家承担佣金+补贴双重压力→利润趋零</text>
+	      </svg>
+	    </div>
+
+
+	    <!-- 获奖作品风格：全幅场景插画 — 订单流转 -->
+    <div class="illo-block fade-in">
+      <svg viewBox="0 0 700 450" width="100%" style="display:block">
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="rgba(200,168,106,.5)"/>
+          </marker>
+          <marker id="redArrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="var(--orange)"/>
+          </marker>
+        </defs>
+        <rect width="700" height="380" fill="rgba(200,168,106,.03)" rx="4"/>
+
+        <!-- 标题 -->
+        <text x="350" y="30" font-family="Noto Serif SC,serif" font-size="15" font-weight="700" fill="rgba(200,168,106,.7)" text-anchor="middle">用户支付100元后，钱去哪了？（美团场景）</text>
+
+        <!-- 三个主角：用户、平台、商家 -->
+        <!-- 用户（左） -->
+        <g transform="translate(60,60)">
+          <circle cx="40" cy="35" r="28" fill="none" stroke="rgba(106,170,122,.6)" stroke-width="2"/>
+          <path d="M29,38 Q40,46 51,38" fill="none" stroke="rgba(106,170,122,.6)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="33" cy="31" r="3" fill="rgba(106,170,122,.6)"/>
+          <circle cx="47" cy="31" r="3" fill="rgba(106,170,122,.6)"/>
+          <path d="M18,63 Q16,85 14,110 L66,110 Q64,85 62,63 Z" fill="none" stroke="rgba(106,170,122,.6)" stroke-width="2"/>
+          <text x="40" y="130" font-size="12" fill="rgba(106,170,122,.8)" text-anchor="middle" font-weight="700">用户</text>
+          <text x="40" y="145" font-size="10" fill="rgba(106,170,122,.5)" text-anchor="middle">下单支付</text>
+          <!-- 手机 -->
+          <rect x="10" y="66" width="14" height="22" rx="3" fill="none" stroke="rgba(106,170,122,.5)" stroke-width="1.5"/>
+          <rect x="11" y="68" width="12" height="16" rx="1" fill="rgba(106,170,122,.2)"/>
+          <!-- 红包飞出 -->
+          <rect x="0" y="45" width="36" height="18" rx="9" fill="rgba(200,64,26,.7)" transform="rotate(-12,18,54)"/>
+          <text x="18" y="57" font-size="9" fill="white" text-anchor="middle" transform="rotate(-12,18,54)">满减-20元</text>
+        </g>
+
+        <!-- 平台（中） -->
+        <g transform="translate(280,55)">
+          <rect x="20" y="10" width="100" height="70" rx="6" fill="rgba(245,166,35,.1)" stroke="rgba(245,166,35,.4)" stroke-width="2"/>
+          <text x="70" y="40" font-size="13" fill="var(--orange2)" text-anchor="middle" font-weight="700">平台</text>
+          <text x="70" y="57" font-size="10" fill="rgba(245,166,35,.6)" text-anchor="middle">资金中转</text>
+          <text x="70" y="72" font-size="9" fill="rgba(245,166,35,.45)" text-anchor="middle">美团</text>
+
+          <text x="70" y="115" font-size="12" fill="rgba(200,168,106,.7)" text-anchor="middle" font-weight="700">平台收取</text>
+          <rect x="10" y="122" width="120" height="60" rx="4" fill="rgba(245,166,35,.08)" stroke="rgba(245,166,35,.2)" stroke-width="1"/>
+          <text x="70" y="140" font-size="10" fill="rgba(245,166,35,.7)" text-anchor="middle">佣金 ~22元</text>
+          <text x="70" y="155" font-size="10" fill="rgba(245,166,35,.7)" text-anchor="middle">配送费 ~8元</text>
+          <text x="70" y="170" font-size="10" fill="rgba(245,166,35,.7)" text-anchor="middle">营销费 ~5元</text>
+        </g>
+
+        <!-- 商家（右） -->
+        <g transform="translate(540,60)">
+          <circle cx="40" cy="35" r="28" fill="none" stroke="rgba(200,64,26,.6)" stroke-width="2"/>
+          <path d="M31,38 Q40,30 49,38" fill="none" stroke="rgba(200,64,26,.6)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="34" cy="31" r="3" fill="rgba(200,64,26,.6)"/>
+          <circle cx="46" cy="31" r="3" fill="rgba(200,64,26,.6)"/>
+          <!-- 汗珠 -->
+          <path d="M51,22 Q54,18 52,15 Q50,12 48,15 Q46,18 49,22 Z" fill="rgba(200,64,26,.4)"/>
+          <path d="M18,63 Q16,85 14,110 L66,110 Q64,85 62,63 Z" fill="none" stroke="rgba(200,64,26,.6)" stroke-width="2"/>
+          <text x="40" y="130" font-size="12" fill="rgba(200,64,26,.8)" text-anchor="middle" font-weight="700">商家</text>
+          <text x="40" y="145" font-size="10" fill="rgba(200,64,26,.5)" text-anchor="middle">实际到手</text>
+          <!-- 到手金额 -->
+          <rect x="5" y="155" width="70" height="28" rx="4" fill="rgba(74,158,106,.2)" stroke="rgba(74,158,106,.4)" stroke-width="1.5"/>
+          <text x="40" y="174" font-size="14" fill="#6aaa7a" text-anchor="middle" font-weight="900">仅8元</text>
+        </g>
+
+        <!-- 流程箭头 -->
+        <line x1="140" y1="100" x2="278" y2="100" stroke="rgba(200,168,106,.4)" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="209" y="92" font-size="9" fill="rgba(200,168,106,.5)" text-anchor="middle">下单付款</text>
+
+        <line x1="422" y1="100" x2="538" y2="100" stroke="rgba(200,168,106,.4)" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="480" y="92" font-size="9" fill="rgba(200,168,106,.5)" text-anchor="middle">扣除各项后</text>
+
+        <!-- 满减成本分摊说明 -->
+        <rect x="80" y="248" width="540" height="70" rx="6" fill="rgba(200,64,26,.07)" stroke="rgba(200,64,26,.2)" stroke-width="1.5"/>
+        <text x="350" y="270" font-family="Noto Serif SC,serif" font-size="13" font-weight="700" fill="rgba(200,64,26,.8)" text-anchor="middle">⚠ 补贴悖论：那20元优惠，谁在掏？</text>
+        <text x="350" y="288" font-size="11" fill="rgba(200,168,106,.6)" text-anchor="middle">平台宣传的"满减"补贴，实际由平台 + 商家共同承担</text>
+        <text x="350" y="305" font-size="11" fill="rgba(200,64,26,.7)" text-anchor="middle" font-weight="700">→ 用户看到的20元优惠，有相当一部分是商家掏的</text>
+
+        <!-- 底部100元分解条 -->
+        <text x="80" y="342" font-size="10" fill="rgba(200,168,106,.45)">用户支付的100元最终分配：</text>
+        <!-- 原材料35 -->
+        <rect x="80" y="350" width="210" height="22" rx="1" fill="rgba(138,122,90,.35)"/>
+        <text x="185" y="365" font-size="10" fill="white" text-anchor="middle">原材料 35元</text>
+        <!-- 人工22 -->
+        <rect x="292" y="350" width="132" height="22" rx="1" fill="rgba(138,122,90,.25)"/>
+        <text x="358" y="365" font-size="10" fill="white" text-anchor="middle">人工+房租 22元</text>
+        <!-- 佣金22 -->
+        <rect x="426" y="350" width="132" height="22" rx="1" fill="rgba(245,166,35,.7)"/>
+        <text x="492" y="365" font-size="10" fill="white" text-anchor="middle" font-weight="700">平台佣金 22元</text>
+        <!-- 满减+营销13 -->
+        <rect x="560" y="350" width="78" height="22" rx="1" fill="rgba(200,64,26,.6)"/>
+        <text x="599" y="365" font-size="9" fill="white" text-anchor="middle">满减+营销 13</text>
+        <!-- 利润8 -->
+        <rect x="640" y="350" width="48" height="22" rx="1" fill="rgba(74,158,106,.7)" stroke="rgba(74,158,106,.9)" stroke-width="1.5"/>
+        <text x="664" y="365" font-size="10" fill="white" text-anchor="middle" font-weight="700">利润8</text>
+      </svg>
+    </div>
+
+    <!-- ★★★ 扩充采访素材 ★★★  -->
+    <!-- 采访1：广州/深圳 -->
+    <div class="quote-block interview fade-in" data-label="线下深度采访 · 广州、深圳连锁商家">
+      <p class="q-text">「平台参活动是没得选的，不参加就没流量。一份23块的套餐，活动补贴15块，我们到手就剩8块多，再扣掉佣金和配送服务费，实际收入只有两三块。有的顾客直接坐在店里点外卖来堂食，花五块钱就吃了二十块的东西，我们是一分钱利润都没有的。」</p>
+      <p class="q-text" style="font-size:13px;margin-top:10px">「我问了周边一圈同行，情况都差不多。做外卖基本就是维持现金流，真赚钱靠堂食。但堂食也在被外卖抢——这就是个死循环。」</p>
+      <div class="q-src">── 本组线下采访 · 连锁包子铺加盟商（广州天河区+深圳南山区，各经营2-3年）</div>
+      <div class="q-detail">采访时间：2026年4月（两城分两次完成）| 采访方式：线下实地走访，各约40分钟 | 外卖占比：约65%（广州）/55%（深圳）| 运营平台：美团为主（约75%）+饿了么为辅 | 受访人要求匿名</div>
+    </div>
+    <!-- 采访2：上海/杭州 -->
+    <div class="quote-block interview fade-in" data-label="线上深度采访 · 上海、杭州社区餐馆">
+      <p class="q-text">「做了四年外卖，感觉越来越不划算。推广费年年在涨，买了曝光位不一定有用，不买排后面没人看。现在我们不跑满减了，但订单量明显下来了——这就是在逼你选一边：要么卷到利润归零，要么单量归零。」</p>
+      <p class="q-text" style="font-size:13px;margin-top:10px">「有时候觉得我们在给平台打工，平台拿到的比我们还多。我们出食材、出人工、出房租，平台出一个流量位就拿走我们一单利润的一大半。」</p>
+      <div class="q-src">── 本组线上采访 · 社区小餐馆个体经营者（上海静安区+杭州西湖区，独立经营3-4年）</div>
+      <div class="q-detail">采访时间：2026年4月 | 采访方式：微信视频/语音深度访谈，各约45分钟（经行业微信群定向邀请，问卷筛选后确认）| 堂食客单价：约30-40元，外卖实际到手约18-20元 | 受访人要求匿名</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+  S6: 品质下降 — 获奖作品"step"风格
+  模仿截图4的"step1/step2/step3/step4"门图
+═══════════════════════════════════ -->
+<section class="chapter mid" id="s6">
+  <div class="ch-inner">
+    <div class="ch-num fade-in">CHAPTER 06 · 被隐藏的代价</div>
+    <h2 class="ch-title fade-in">利润压缩的终点：<br><span class="hl">餐桌上的外卖，<br>还是原来那份吗？</span></h2>
+
+    <p class="body-p fade-in">当商家在每一单上都接近零利润，压力必然传导到最后一个可以压缩的地方——<strong>食材成本与出餐品质</strong>。这不是道德问题，而是生存逻辑：平台的高佣金体系，正在系统性地奖励"降品"行为。</p>
+
+    <!-- 获奖作品风格：step by step 插画 — 传导链 -->
+    <div class="illo-block fade-in">
+      <svg viewBox="0 0 700 520" width="100%" style="display:block">
+        <rect width="700" height="520" fill="rgba(200,168,106,.03)" rx="4"/>
+
+        <!-- 标题 -->
+        <text x="350" y="32" font-family="Noto Serif SC,serif" font-size="15" font-weight="700" fill="rgba(200,168,106,.7)" text-anchor="middle">利润压缩 → 品质下降：四步传导链</text>
+
+        <!-- step1 -->
+        <g transform="translate(30,55)">
+          <text x="0" y="0" font-family="Noto Serif SC,serif" font-size="28" font-weight="900" fill="var(--orange2)">step</text>
+          <text x="82" y="0" font-family="Noto Serif SC,serif" font-size="28" font-weight="900" fill="rgba(200,168,106,.2)">1</text>
+          <text x="0" y="22" font-size="12" fill="rgba(200,168,106,.6)">平台提高佣金+营销费率</text>
+        </g>
+        <!-- step1 插画：硬币被抽走 -->
+        <g transform="translate(420,45)">
+          <ellipse cx="50" cy="60" rx="38" ry="10" fill="rgba(245,166,35,.3)" stroke="var(--orange2)" stroke-width="1.5"/>
+          <rect x="12" y="42" width="76" height="18" rx="2" fill="rgba(245,166,35,.25)" stroke="var(--orange2)" stroke-width="1.5"/>
+          <ellipse cx="50" cy="42" rx="38" ry="10" fill="rgba(245,166,35,.35)" stroke="var(--orange2)" stroke-width="1.5"/>
+          <text x="50" y="47" font-size="10" fill="var(--orange2)" text-anchor="middle" font-weight="700">¥佣金</text>
+          <!-- 向上抽走箭头 -->
+          <path d="M50,30 L50,10 M44,16 L50,10 L56,16" fill="none" stroke="var(--orange)" stroke-width="2"/>
+          <text x="60" y="8" font-size="9" fill="var(--orange)">平台收取</text>
+        </g>
+
+        <line x1="30" y1="108" x2="670" y2="108" stroke="rgba(200,168,106,.08)" stroke-width="1"/>
+
+        <!-- step2 -->
+        <g transform="translate(30,125)">
+          <text x="0" y="0" font-family="Noto Serif SC,serif" font-size="28" font-weight="900" fill="var(--orange2)">step</text>
+          <text x="82" y="0" font-family="Noto Serif SC,serif" font-size="28" font-weight="900" fill="rgba(200,168,106,.2)">2</text>
+          <text x="0" y="22" font-size="12" fill="rgba(200,168,106,.6)">商家利润持续压缩，接近归零</text>
+        </g>
+        <!-- step2 插画：利润仪表盘 -->
+        <g transform="translate(400,118)">
+          <circle cx="80" cy="50" r="42" fill="none" stroke="rgba(200,168,106,.15)" stroke-width="3"/>
+          <!-- 利润仪表 -->
+          <path d="M80,50 m-35,0 a35,35 0 0,1 70,0" fill="none" stroke="rgba(200,64,26,.3)" stroke-width="6" stroke-linecap="round"/>
+          <path d="M80,50 m-35,0 a35,35 0 0,1 4.6,-34.5" fill="none" stroke="var(--red)" stroke-width="6" stroke-linecap="round"/>
+          <!-- 指针 -->
+          <line x1="80" y1="50" x2="48" y2="20" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="80" cy="50" r="4" fill="var(--red)"/>
+          <text x="80" y="72" font-size="11" fill="var(--red)" text-anchor="middle" font-weight="700">利润↓</text>
+          <text x="80" y="86" font-size="10" fill="rgba(200,64,26,.55)" text-anchor="middle">约8%</text>
+        </g>
+
+        <line x1="30" y1="180" x2="670" y2="180" stroke="rgba(200,168,106,.08)" stroke-width="1"/>
+
+        <!-- step3 -->
+        <g transform="translate(30,197)">
+          <text x="0" y="0" font-family="Noto Serif SC,serif" font-size="28" font-weight="900" fill="var(--orange2)">step</text>
+          <text x="82" y="0" font-family="Noto Serif SC,serif" font-size="28" font-weight="900" fill="rgba(200,168,106,.2)">3</text>
+          <text x="0" y="22" font-size="12" fill="rgba(200,168,106,.6)">商家被迫削减食材成本，降低出餐品质</text>
+        </g>
+        <!-- step3 插画：外卖 vs 堂食对比 -->
+        <g transform="translate(370,190)">
+          <!-- 堂食碗（丰盛） -->
+          <ellipse cx="55" cy="55" rx="42" ry="16" fill="rgba(106,170,122,.2)" stroke="rgba(106,170,122,.5)" stroke-width="1.5"/>
+          <ellipse cx="55" cy="50" rx="42" ry="16" fill="rgba(106,170,122,.15)" stroke="rgba(106,170,122,.4)" stroke-width="1.5"/>
+          <!-- 肉块 -->
+          <ellipse cx="45" cy="44" rx="12" ry="8" fill="rgba(180,100,60,.6)" stroke="rgba(160,80,40,.6)" stroke-width="1"/>
+          <ellipse cx="65" cy="46" rx="10" ry="7" fill="rgba(180,100,60,.5)" stroke="rgba(160,80,40,.5)" stroke-width="1"/>
+          <ellipse cx="55" cy="40" rx="8" ry="6" fill="rgba(180,100,60,.7)" stroke="rgba(160,80,40,.6)" stroke-width="1"/>
+          <text x="55" y="78" font-size="9" fill="rgba(106,170,122,.7)" text-anchor="middle">堂食</text>
+
+          <!-- 外卖盒（缩水） -->
+          <rect x="105" y="30" width="72" height="50" rx="4" fill="rgba(200,168,106,.15)" stroke="rgba(200,168,106,.4)" stroke-width="1.5"/>
+          <!-- 少量食材 -->
+          <ellipse cx="141" cy="50" rx="8" ry="5" fill="rgba(180,100,60,.4)" stroke="rgba(160,80,40,.4)" stroke-width="1"/>
+          <ellipse cx="155" cy="46" rx="6" ry="4" fill="rgba(180,100,60,.3)"/>
+          <text x="141" y="94" font-size="9" fill="rgba(200,64,26,.7)" text-anchor="middle">外卖（减配）</text>
+
+          <!-- 对比箭头 -->
+          <path d="M98,55 L103,55 M100,52 L103,55 L100,58" fill="none" stroke="rgba(200,64,26,.5)" stroke-width="1.5"/>
+          <text x="100" y="42" font-size="8" fill="rgba(200,64,26,.55)" text-anchor="middle">缩水</text>
+        </g>
+
+        <line x1="30" y1="265" x2="670" y2="265" stroke="rgba(200,168,106,.08)" stroke-width="1"/>
+
+        <!-- step4 -->
+        <g transform="translate(30,282)">
+          <text x="0" y="0" font-family="Noto Serif SC,serif" font-size="28" font-weight="900" fill="var(--orange2)">step</text>
+          <text x="82" y="0" font-family="Noto Serif SC,serif" font-size="28" font-weight="900" fill="rgba(200,168,106,.2)">4</text>
+          <text x="0" y="22" font-size="12" fill="rgba(200,168,106,.6)">用户成为最终承担者，品质悄然下滑</text>
+        </g>
+        <!-- step4 插画：用户困惑 -->
+        <g transform="translate(450,278)">
+          <circle cx="40" cy="32" r="22" fill="none" stroke="rgba(200,168,106,.5)" stroke-width="1.5"/>
+          <!-- 困惑表情 -->
+          <path d="M32,34 Q40,38 48,34" fill="none" stroke="rgba(200,168,106,.5)" stroke-width="1.2" stroke-linecap="round"/>
+          <text x="40" y="28" font-size="10" fill="rgba(200,168,106,.5)" text-anchor="middle">? ?</text>
+          <text x="40" y="68" font-size="10" fill="rgba(200,168,106,.55)" text-anchor="middle">「感觉变味了」</text>
+        </g>
+
+        <!-- 最终结论框 -->
+        <rect x="30" y="340" width="640" height="80" rx="6" fill="rgba(200,64,26,.08)" stroke="rgba(200,64,26,.25)" stroke-width="1.5"/>
+        <text x="350" y="365" font-family="Noto Serif SC,serif" font-size="13" font-weight="700" fill="rgba(200,64,26,.8)" text-anchor="middle">⚠ "劣币驱逐良币"的结构性困境</text>
+        <text x="350" y="385" font-size="11" fill="rgba(200,168,106,.6)" text-anchor="middle">坚持品质的商家反而亏损更重 → 降低品质的商家反而能维持经营</text>
+        <text x="350" y="402" font-size="11" fill="rgba(200,64,26,.7)" text-anchor="middle" font-weight="700">平台的高佣金体系，正在系统性地奖励"降品"行为</text>
+
+        <!-- 四个箭头向下 -->
+        <g stroke="rgba(200,64,26,.4)" stroke-width="1.5" fill="none">
+          <line x1="350" y1="318" x2="350" y2="338"/>
+          <path d="M344,334 L350,340 L356,334"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ★★★ 扩充采访素材 ★★★ -->
+    <!-- 采访3：北京快餐加盟商 · 品质专题 -->
+    <div class="quote-block interview fade-in" data-label="线下深度采访 · 北京快餐加盟商（品质专题）">
+      <p class="q-text">「外卖和堂食我们是分开备货的。堂食用的肉稍微好一点，外卖那边会用级别低一档的，成本差大概在15%到20%。不是我们想这么做，是真没有办法——按照现在这个佣金，用同等食材做外卖，这个生意就没法做了。」</p>
+      <p class="q-text" style="font-size:13px;margin-top:10px">「我给你算一笔账：一份外卖标价28元，满减后用户付18元，扣完佣金+配送服务费+活动承担额，商家到手约10元。再刨去食材、包装、人工，剩不到2元。如果用和堂食一样的食材，这一单我们会亏3块。所以我们只能在外卖上把食材成本压下来，不然做一单亏一单。」</p>
+      <p class="q-text" style="font-size:13px;margin-top:10px">「周边好几家同行也在做类似的调整——有的减配菜克重，有的干脆把高成本菜品从外卖菜单里去掉。现在外卖菜单上留下来的，都是利润空间相对大的，那些好吃的、成本高的菜，慢慢就在外卖上消失了。」</p>
+      <div class="q-src">── 本组线下采访 · 中式快餐连锁加盟商（北京丰台区，经营3年，外卖占比约七成）</div>
+      <div class="q-detail">采访时间：2026年4月 | 采访方式：线下实地走访（店内+后厨参观，约60分钟）| 化名：张先生 | 成本控制：精确到每单盈亏，对食材采购价有严格追踪 | 受访人要求匿名</div>
+    </div>
+    <!-- 采访4：消费者 · 品质感知专题 -->
+    <div class="quote-block interview fade-in" data-label="线上深度采访 · 消费者（品质感知专题）">
+      <p class="q-text">「补贴最猛那段时间，感觉同一家店菜里的肉比平时少了很多。以前一份水煮肉片能吃两顿，那段时间一顿就没了，肉片也薄了。我还专门去评论区看过，发现好几个人都在说'份量缩水了''肉变少了'。后来问了个做这行的朋友，说有些店外卖和堂食配方都不一样，外卖版会减料。」</p>
+      <p class="q-text" style="font-size:13px;margin-top:10px">「有一次点了家老店的外卖，送来发现味道和堂食完全不一样，淡了很多。我当时就觉得，以后能堂食就尽量堂食了。现在偶尔还是会点，但会避开那些活动力度特别大的店——总觉得太便宜的东西，可能不是真的便宜。作为消费者，我有一种奇怪的感觉：我好像占了便宜，但又好像被人从另一个地方拿回去了。」</p>
+      <div class="q-src">── 本组线上问卷筛选+微信深度访谈 · 重度外卖消费者（北京，互联网公司上班族，日均外卖1.5单，月均外卖消费约1000元）</div>
+      <div class="q-detail">采访时间：2026年4月 | 采访方式：线上问卷筛选后微信语音深度访谈，约40分钟 | 化名：赵女士 | 使用平台：美团+饿了么双平台 | 受访人要求匿名</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+  S7: 时间轴 — 获奖作品"下楼梯/阶段"风格
+═══════════════════════════════════ -->
+
+<!-- ═══ 全幅过渡：四箭头视觉冲击 ═══ -->
+<div style="background:#0f0e0b;padding:80px 8vw;text-align:center;position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;opacity:.03;background:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(200,168,106,.5) 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(200,168,106,.5) 60px)"></div>
+  <div class="fade-in" style="font-size:10px;letter-spacing:6px;color:rgba(200,168,106,.3);text-transform:uppercase;margin-bottom:28px;position:relative">THE HIDDEN COST · 2025价格战的真实代价</div>
+  <div class="fade-in" style="display:flex;justify-content:center;align-items:center;gap:clamp(12px,3vw,36px);flex-wrap:wrap;margin:32px 0;position:relative">
+    <div style="text-align:center">
+      <div style="font-family:'Noto Serif SC',serif;font-size:clamp(13px,2vw,18px);color:rgba(200,168,106,.5);margin-bottom:6px">美团</div>
+      <div style="font-family:'Space Mono',monospace;font-size:clamp(24px,5vw,48px);font-weight:900;color:#e04040;line-height:1">+358→-234亿</div>
+      <div style="font-size:10px;color:rgba(200,168,106,.35);margin-top:4px">从暴利到血亏</div>
+    </div>
+    <div style="font-size:clamp(18px,3vw,28px);color:rgba(200,168,106,.2);font-weight:300">·</div>
+    <div style="text-align:center">
+      <div style="font-family:'Noto Serif SC',serif;font-size:clamp(13px,2vw,18px);color:rgba(200,168,106,.5);margin-bottom:6px">阿里·淘宝闪购</div>
+      <div style="font-family:'Space Mono',monospace;font-size:clamp(24px,5vw,48px);font-weight:900;color:#e04040;line-height:1">11%→28%</div>
+      <div style="font-size:10px;color:rgba(200,168,106,.35);margin-top:4px">份额翻倍，利润蒸发296亿</div>
+    </div>
+    <div style="font-size:clamp(18px,3vw,28px);color:rgba(200,168,106,.2);font-weight:300">·</div>
+    <div style="text-align:center">
+      <div style="font-family:'Noto Serif SC',serif;font-size:clamp(13px,2vw,18px);color:rgba(200,168,106,.5);margin-bottom:6px">京东外卖</div>
+      <div style="font-family:'Space Mono',monospace;font-size:clamp(24px,5vw,48px);font-weight:900;color:#e04040;line-height:1">31%↘15%</div>
+      <div style="font-size:10px;color:rgba(200,168,106,.35);margin-top:4px">0佣金破局，补贴退潮份额腰斩</div>
+    </div>
+    <div style="font-size:clamp(18px,3vw,28px);color:rgba(200,168,106,.2);font-weight:300">·</div>
+    <div style="text-align:center">
+      <div style="font-family:'Noto Serif SC',serif;font-size:clamp(13px,2vw,18px);color:rgba(200,168,106,.5);margin-bottom:6px">商家利润</div>
+      <div style="font-family:'Space Mono',monospace;font-size:clamp(24px,5vw,48px);font-weight:900;color:#e04040;line-height:1">≈8元/单</div>
+      <div style="font-size:10px;color:rgba(200,168,106,.35);margin-top:4px">100元订单仅剩8元利润</div>
+    </div>
+    <div style="font-size:clamp(18px,3vw,28px);color:rgba(200,168,106,.2);font-weight:300">·</div>
+    <div style="text-align:center">
+      <div style="font-family:'Noto Serif SC',serif;font-size:clamp(13px,2vw,18px);color:rgba(200,164,26,.7);margin-bottom:6px">外卖品质</div>
+      <div style="font-family:'Noto Serif SC',serif;font-size:clamp(20px,4vw,36px);font-weight:900;color:#e04040;line-height:1">悄然下滑</div>
+      <div style="font-size:10px;color:rgba(200,168,106,.35);margin-top:4px">食材降级，份量缩水</div>
+    </div>
+  </div>
+  <p class="fade-in" style="font-family:'Noto Serif SC',serif;font-size:clamp(13px,1.8vw,16px);color:rgba(232,224,208,.55);max-width:640px;margin:0 auto;line-height:1.9;position:relative">2025年，三平台一个季度合计烧掉超千亿。<strong style="color:var(--cream)">没有人在赢。</strong>平台的利润蒸发了，商家的利润归零了，骑手在补贴潮中奔波——而<strong style="color:var(--cream)">我作为消费者，享受着低价外卖，却不知那份品质已在不知不觉中缩水。价格战的账单，最终通过一种几乎不可见的方式，回到了我自己的餐桌上。</strong></p>
+</div>
+
+<section class="chapter light" id="s7">
+  <div class="ch-bg-word" style="font-size:clamp(80px,16vw,220px);color:rgba(0,0,0,.04)" aria-hidden="true">战争</div>
+  <div class="ch-inner">
+    <div class="ch-num fade-in">CHAPTER 07 · 时间轴</div>
+    <h2 class="ch-title fade-in">外卖大战关键节点：<br>一场<span class="hl">还未结束</span>的战争</h2>
+
+    <div class="timeline fade-in">
+      <div class="tl-item">
+        <div class="tl-dot mt"></div>
+        <div class="tl-year">2018—2019</div>
+        <div class="tl-title">美团、饿了么双雄格局成型</div>
+        <div class="tl-desc">美团约65%份额领先，饿了么约25%。佣金约10%—15%，行业处于相对"平衡"阶段。2021年美团因反垄断被罚34亿元，同时因美团优选新业务扩张亏损超200亿。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot el"></div>
+        <div class="tl-year">2022年下半年</div>
+        <div class="tl-title">饿了么份额触底，与抖音合作求变</div>
+        <div class="tl-desc">份额跌至约15%，收缩补贴至全国40城。与抖音合作寻求流量破局。美团佣金结构悄然向高毛利业务倾斜。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot all"></div>
+        <div class="tl-year">2023</div>
+        <div class="tl-title">抖音入局，19家餐饮协会联名呼吁降佣</div>
+        <div class="tl-desc">抖音宣布进军外卖，美团股价盘中一度跌超9%。同年19家餐饮协会联名公开信呼吁降低佣金，指出综合费率接近20%。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot jd"></div>
+        <div class="tl-year">2025年2月</div>
+        <div class="tl-title">京东外卖正式入局，0佣金震动行业</div>
+        <div class="tl-desc">京东宣布0佣金招募商家，承诺为全职骑手缴纳五险一金。4月上线百亿补贴，单日订单突破1000万。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot el"></div>
+        <div class="tl-year">2025年4月底</div>
+        <div class="tl-title">淘宝闪购横空出世，三足鼎立正式形成</div>
+        <div class="tl-desc">阿里将"淘宝小时达"升级为"淘宝闪购"并开放一级流量入口，上线6天日订单破1000万，618峰值超6000万单。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot all"></div>
+        <div class="tl-year">2025年Q3（7—9月）</div>
+        <div class="tl-title" style="color:var(--orange)">价格战最高峰：三平台Q3合计烧掉超千亿</div>
+        <div class="tl-desc">美团Q3核心本地商业亏损141亿，阿里Q3营销费665亿(+104.8%)，京东Q3营销开支211亿(+110.5%)。美团从盈利358亿坠入亏损234亿，阿里经营利润骤降296亿，京东集团净利腰斩——<strong>三家全部陷入巨亏，无一幸免</strong>。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot all"></div>
+        <div class="tl-year">2025年Q4—至今</div>
+        <div class="tl-title" style="color:var(--orange)">补贴潮退：谁能活到盈利那一天？</div>
+        <div class="tl-desc">三平台补贴力度均有所收缩。美团Q4亏损环比大幅收窄，阿里称"每单亏损已较7-8月减半"，京东亏损逐季收窄。商家反映实际收入减少15%以上。价格战没有赢家——<strong>真正让利的，从来都是最弱的那一方</strong>。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+  ENDING — 结论
+═══════════════════════════════════ -->
+<section id="ending">
+  <div style="max-width:960px;margin:0 auto;position:relative;z-index:2">
+    <div style="font-size:10px;letter-spacing:5px;color:rgba(200,168,106,.3);text-transform:uppercase;margin-bottom:16px" class="fade-in">CONCLUSION · 结论</div>
+
+    <h2 style="font-family:'Noto Serif SC',serif;font-weight:900;font-size:clamp(30px,6vw,64px);line-height:1.1;margin-bottom:28px" class="fade-in">
+      谁在让利？<br>
+      答案，比我们想象的<span style="color:var(--orange)">更复杂</span>。
+    </h2>
+
+    <!-- 三平台结论卡 -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(200,168,106,.1);margin:36px 0" class="fade-in">
+      <div style="background:#1e1c1a;padding:22px 18px;border-top:5px solid var(--orange2)">
+        <div style="font-size:9px;letter-spacing:3px;color:var(--orange2);margin-bottom:10px">MEITUAN · 美团</div>
+        <div style="font-family:'Noto Serif SC',serif;font-size:clamp(22px,3vw,34px);font-weight:700;color:var(--cream);line-height:1">+358→<span style="color:var(--red)">-234亿</span></div>
+        <div style="font-size:10px;color:rgba(200,168,106,.4);margin-bottom:10px">2024→2025 净利润</div>
+        <div style="font-size:12.5px;color:rgba(232,224,208,.5);line-height:1.75">价格战最大受害者。从历史最高利润直接跌入亏损深渊。营销费用首破千亿，核心本地商业Q3由盈转亏。但规模优势使其在消耗战中底气最足。</div>
+      </div>
+      <div style="background:#1e1c1a;padding:22px 18px;border-top:5px solid var(--blue)">
+        <div style="font-size:9px;letter-spacing:3px;color:var(--blue);margin-bottom:10px">ELEME · 淘宝闪购</div>
+        <div style="font-family:'Noto Serif SC',serif;font-size:clamp(22px,3vw,34px);font-weight:700;color:var(--cream);line-height:1">11%→28%</div>
+        <div style="font-size:10px;color:rgba(200,168,106,.4);margin-bottom:10px">2025年份额变化</div>
+        <div style="font-size:12.5px;color:rgba(232,224,208,.5);line-height:1.75">价格战最大份额赢家。但Q3营销费665亿(+104.8%)、经营利润骤降296亿，万亿交易额目标面前，短期亏损是投名状。</div>
+      </div>
+      <div style="background:#1e1c1a;padding:22px 18px;border-top:5px solid var(--red)">
+        <div style="font-size:9px;letter-spacing:3px;color:var(--red);margin-bottom:10px">JD · 京东外卖</div>
+        <div style="font-family:'Noto Serif SC',serif;font-size:clamp(22px,3vw,34px);font-weight:700;color:var(--cream);line-height:1">31%↘15%</div>
+        <div style="font-size:10px;color:rgba(200,168,106,.4);margin-bottom:10px">份额先升后落</div>
+        <div style="font-size:12.5px;color:rgba(232,224,208,.5);line-height:1.75">0佣金破局惊艳全场，但补贴退潮后份额腰斩。Q2亏损148亿，集团净利同比降55%。差异化之路清晰——活着就是胜利。</div>
+      </div>
+    </div>
+
+    <!-- 四箭头结论 -->
+    <div style="margin:36px 0;padding:28px;border:1px solid rgba(200,64,26,.3);background:rgba(200,64,26,.06)" class="fade-in">
+      <div style="font-size:9px;letter-spacing:3px;color:var(--red);margin-bottom:12px">THE HIDDEN COST · 消费者为价格战付出的真正代价</div>
+      <div style="font-family:'Noto Serif SC',serif;font-size:clamp(14px,2vw,20px);font-weight:700;color:var(--cream);line-height:1.7">
+        平台<span style="color:var(--red)">由盈转亏</span> &emsp;
+        我<span style="color:var(--green)">享受低价</span> &emsp;
+        商家<span style="color:var(--red)">利润归零</span> &emsp;
+        骑手<span style="color:var(--red)">承压奔波</span> &emsp;
+        <span style="color:var(--red)">外卖品质悄然下滑</span>
+      </div>
+      <p style="margin-top:14px;font-size:14px;color:rgba(232,224,208,.55);line-height:1.85">2025年，三平台一个季度合计烧掉超千亿。美团从历史最高利润直接跌入亏损深渊。阿里不惜代价抢份额，京东亏损逐季收窄艰难求生。夹在平台之间的商家，利润被压缩到极限后，唯一能做的就是削减食材成本——<strong style="color:var(--cream)">而我作为消费者，手中的那份外卖，正在以一种几乎不可见的方式缓慢下滑。价格战越打越狠，而真正让利的，从来都是最弱的那一方。</strong></p>
+    </div>
+
+    <p style="font-size:15px;line-height:2;color:rgba(232,224,208,.6);margin-bottom:14px" class="fade-in">2025年的价格战告诉我们一个残酷的事实：<strong style="color:var(--cream)">没有人能在这场战争中独善其身。</strong>美团从盈利358亿坠入亏损234亿，阿里为抢份额牺牲了近300亿利润，京东在0佣金的豪赌中艰难寻找盈亏平衡。而夹在平台之间的商家，利润被压缩到极限后，唯一能做的就是削减食材成本——<strong style="color:var(--cream)">外卖的品质，正在以一种几乎不可见的方式缓慢下滑</strong>。</p>
+    <p style="font-size:15px;line-height:2;color:rgba(232,224,208,.6);margin-bottom:36px" class="fade-in">补贴不会永远持续。当平台开始"精细化运营"——提高佣金、缩减补贴——商家将面临更大的利润压力，而消费者最终会为这一切买单。这不是道德指控，这是一套利益分配机制运转的必然结果。<strong style="color:var(--orange);font-size:18px;display:block;margin-top:16px">价格战越打越狠，而真正让利的，从来都是最弱的那一方。</strong></p>
+
+    <div style="border-top:1px dashed rgba(200,168,106,.15);padding-top:20px;font-size:10px;color:rgba(200,168,106,.25);line-height:2;letter-spacing:.5px" class="fade-in">
+      <strong style="color:rgba(200,168,106,.35);display:block;margin-bottom:5px;letter-spacing:2px">数据来源 DATA SOURCES</strong>
+      美团(03690.HK)2019—2024年年度业绩报告 · 阿里巴巴(BABA)本地生活分部财报 · 智研咨询 · 艾媒咨询 · Fastdata极数 ·
+      36氪 · 新华网 · 澎湃新闻 · 新浪财经 · 多省市餐饮行业协会联名公开信 · 本组线下/线上一手采访（北京，2026年4月）
+    </div>
+  </div>
+</section>
+
+<script>
+// ── 滚动显示 ──
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('show');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in,.fade-left,.fade-right,.scale-in').forEach(el => io.observe(el));
+
+// ── 市场份额条动画 ──
+const sBar = document.getElementById('shareBar');
+if (sBar) {
+  new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      sBar.querySelectorAll('[data-flex]').forEach(s => { s.style.flex = s.dataset.flex; });
+    }
+  }, { threshold: 0.4 }).observe(sBar);
+}
+
+// ── 佣金条动画 ──
+document.querySelectorAll('.bar-fill[data-w]').forEach(bar => {
+  new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) bar.style.width = bar.dataset.w;
+  }, { threshold: 0.3 }).observe(bar);
+});
+
+// ── 导航 ──
+const secs = ['hero','s1','s2','s3','s4','s5','s6','s7','ending'];
+const dots = document.querySelectorAll('#nav button');
+dots.forEach((d, i) => {
+  d.addEventListener('click', () => {
+    const t = document.getElementById(secs[i]);
+    if (t) t.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && e.intersectionRatio > 0.25) {
+      const i = secs.indexOf(e.target.id);
+      dots.forEach(d => d.classList.remove('active'));
+      if (i >= 0) dots[i].classList.add('active');
+    }
+  });
+}, { threshold: 0.25 }).observe(document.body);
+secs.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting && e.intersectionRatio > 0.25) {
+          const i = secs.indexOf(e.target.id);
+          dots.forEach(d => d.classList.remove('active'));
+          if (i >= 0) dots[i].classList.add('active');
+        }
+      });
+    }, { threshold: 0.25 }).observe(el);
+  }
+});
+
+// ── 键盘导航 ──
+let curSec = 0;
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    curSec = Math.min(curSec + 1, secs.length - 1);
+    document.getElementById(secs[curSec])?.scrollIntoView({ behavior: 'smooth' });
+  }
+  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    curSec = Math.max(curSec - 1, 0);
+    document.getElementById(secs[curSec])?.scrollIntoView({ behavior: 'smooth' });
+  }
+});
+</script>
+
+<script>
+Chart.defaults.font.family="'Noto Sans SC',sans-serif";Chart.defaults.color='#9a9080';
+// 自定义数据标签插件：在柱状图上显示数值
+const barLabelPlugin={id:'barLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;chart.data.datasets.forEach((ds,i)=>{const meta=chart.getDatasetMeta(i);if(meta.type!=='bar')return;meta.data.forEach((bar,idx)=>{const v=ds.data[idx];ctx.fillStyle='#e8e0d0';ctx.font='bold 13px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(v+'亿',bar.x,bar.y-4);});});}};
+Chart.register(barLabelPlugin);
+var C={mt:'#f5a623',el:'#4db8e8',jd:'#e04040',mg:'#6aaa7a',orange:'#e85d20',muted:'#9a9080',cream:'#e8e0d0',line:'rgba(200,168,106,0.1)'};
+var _c=[];
+function mc(id,cfg){var el=document.getElementById(id);if(!el)return;var ex=Chart.getChart(el);if(ex)ex.destroy();var ch=new Chart(el.getContext('2d'),cfg);_c.push(ch);return ch}
+
+// 1. MT Revenue 2019-2025
+mc('mtRevChart',{type:'bar',data:{labels:['2019','2020','2021','2022','2023','2024','2025'],datasets:[{label:'营收(亿元)',data:[975,1148,1791,2200,2767,3376,3649],backgroundColor:'rgba(245,166,35,0.25)',borderColor:C.mt,borderWidth:2,yAxisID:'y',order:2},{label:'净利润(亿元)',data:[-22,47,-232,-67,138,358,-234],type:'line',borderColor:C.jd,pointBackgroundColor:function(d){return d.raw<0?C.jd:C.mg},pointRadius:6,fill:true,tension:.3,yAxisID:'y2',order:1}]},options:{responsive:true,plugins:{legend:{labels:{color:C.muted,font:{size:11},boxWidth:12}}},scales:{y:{position:'left',grid:{color:C.line},ticks:{callback:function(v){return v+'亿'},color:C.muted}},y2:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:function(v){return v+'亿'},color:C.jd}},x:{grid:{color:C.line}}}}});
+
+// 2. Burn comparison
+mc('burnChart',{type:'bar',data:{labels:['美团(Q3估)','阿里·淘宝闪购','京东'],datasets:[{label:'Q3营销费用(亿元)',data:[257,665,211],backgroundColor:['rgba(245,166,35,0.75)','rgba(77,184,232,0.75)','rgba(224,64,64,0.75)'],borderColor:[C.mt,C.el,C.jd],borderWidth:2}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{max:780,grid:{color:C.line},ticks:{callback:function(v){return v+'亿'},color:C.muted}},x:{grid:{color:C.line}}}}});
+
+// 3. Cost pie (PROPORTION CHART - doughnut)
+mc('costPieChart',{type:'doughnut',data:{labels:['平台佣金(22元)','活动补贴承担(8元)','营销推广费(5元)','食材成本(35元)','人工+房租(22元)','商家利润(8元)'],datasets:[{data:[22,8,5,35,22,8],backgroundColor:[C.mt,C.jd,C.el,'rgba(200,168,106,0.6)','rgba(154,144,128,0.5)',C.mg],borderColor:'#4a4744',borderWidth:2}]},options:{responsive:true,cutout:'50%',plugins:{legend:{position:'bottom',labels:{color:C.muted,font:{size:11},boxWidth:14,padding:12,paddingTop:16}}}}});
+
+// 4. Profit compare
+mc('profitCompareChart',{type:'bar',data:{labels:['原材料','人工+房租','平台佣金','补贴承担','营销费','实际利润'],datasets:[{label:'美团(元)',data:[35,22,22,8,5,8],backgroundColor:C.mt},{label:'淘宝闪购(元)',data:[35,22,15,6,4,18],backgroundColor:C.el},{label:'京东初期(元)',data:[35,22,0,3,2,38],backgroundColor:C.jd}]},options:{responsive:true,plugins:{legend:{labels:{color:C.muted,font:{size:11},boxWidth:12}}},scales:{x:{grid:{color:C.line}},y:{max:45,grid:{color:C.line},ticks:{callback:function(v){return v+'元'},color:C.muted}}}}});
+</script>
+
+
+</body>
+</html>
